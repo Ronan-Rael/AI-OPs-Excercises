@@ -1,10 +1,13 @@
 package com.banking.exception;
 
-public class InsufficientBalanceException extends Throwable{
+public class InsufficientBalanceException extends Exception{
 
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = 1L;
-
+	
+	InsufficientBalanceException(String message){
+		super(message);
+	}
 }

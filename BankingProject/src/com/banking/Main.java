@@ -27,25 +27,34 @@ public class Main {
 			switch(choice) {
 			case 1:
 				System.out.println("Creating customer.");
+				break;
 			case 2:
 				System.out.println("Creating bank account.");
+				break;
 			case 3:
 				System.out.println("Viewing customer details.");
+				break;
 			case 4:
 				System.out.println("Depositing money.");
+				break;
 			case 5:
 				System.out.println("Withdrawing money.");
+				break;
 			case 6:
 				System.out.println("Checking account balance.");
+				break;
 			case 7:
 				System.out.println("Transferring money.");
+				break;
 			case 8:
 				System.out.println("Viewing transaction history.");
+				break;
 			case 9:
 				System.out.println("Exiting");
 				return;
 			default:
 				System.out.println("Invalid option.");
+				break;
 			}
 		}
 		

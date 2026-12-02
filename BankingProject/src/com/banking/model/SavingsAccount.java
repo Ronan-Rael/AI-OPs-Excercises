@@ -2,6 +2,8 @@ package com.banking.model;
 
 import java.time.LocalDate;
 
+import java.util.UUID;
+
 public class SavingsAccount extends Account{
 	
 	private double interestRate;
@@ -15,7 +17,7 @@ public class SavingsAccount extends Account{
 		this.interestRate = interestRate;
 	}
 
-	SavingsAccount(int accountNumber, int customerId, double accountBalance, LocalDate dateCreated, double interestRate){
+	SavingsAccount(long accountNumber, UUID customerId, double accountBalance, LocalDate dateCreated, double interestRate){
 		super(accountNumber, customerId, AccountType.SAVINGS, accountBalance, dateCreated);
 		this.interestRate = interestRate;
 	}
@@ -27,7 +29,7 @@ public class SavingsAccount extends Account{
 	}
 
 	public static void main(String[] args) {
-		Account sa = new SavingsAccount(101, 100, 200, LocalDate.now(), 2);
+		Account sa = new SavingsAccount(101, UUID.randomUUID(), 200, LocalDate.now(), 2);
 		System.out.println(sa);
 	}
 

@@ -2,9 +2,11 @@ package com.banking.model;
 
 import java.time.LocalDate;
 
+import java.util.UUID;
+
 public class CurrentAccount extends Account{
 	
-	CurrentAccount(int accountNumber, int customerId, double accountBalance, LocalDate dateCreated){
+	CurrentAccount(long accountNumber, UUID customerId, double accountBalance, LocalDate dateCreated){
 		super(accountNumber, customerId, AccountType.CURRENT, accountBalance, dateCreated);
 	}
 	

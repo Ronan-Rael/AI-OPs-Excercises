@@ -1,36 +1,45 @@
 package com.banking.model;
 
 import java.time.LocalDate;
+import java.util.Objects;
+import java.util.UUID;
 
 public abstract class Account {
 	
-	protected int accountNumber;
-	protected int customerID;
+	protected long accountNumber;
+	protected UUID customerID;
 	protected AccountType accountType;
 	protected double accountBalance;
 	protected LocalDate dateCreated;
 	
-	public int getAccountNumber(){
+	public long getAccountNumber(){
 		return accountNumber;
 	}
 	
-	public int getCustomerId() {
+	public UUID getCustomerId() {
 		return customerID;
 	}
 
-
-
-	public void setCustomerId(int customerId) {
+	public void setCustomerId(UUID customerId) {
 		this.customerID = customerId;
 	}
-
-
 
 	public AccountType getAccountType() {
 		return accountType;
 	}
-
-
+	
+	@Override
+	public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Account user = (Account) o;
+        return accountNumber == user.accountNumber; // Compare only by account number
+    }
+	
+	@Override
+	public int hashCode() {
+		return Objects.hash(accountNumber);
+	}
 
 	public void setAccountType(AccountType accountType) {
 		this.accountType = accountType;
@@ -60,7 +69,7 @@ public abstract class Account {
 		this.dateCreated = dateCreated;
 	}
 	
-	Account(int accountNumber, int customerID, AccountType accountType, double accountBalance, LocalDate dateCreated){
+	Account(long accountNumber, UUID customerID, AccountType accountType, double accountBalance, LocalDate dateCreated){
 		this.accountNumber = accountNumber;
 		this.customerID = customerID;
 		this.accountType = accountType;

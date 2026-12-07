@@ -3,44 +3,219 @@ package com.banking.database;
 import java.util.UUID;
 
 import com.banking.exception.InvalidCustomerException;
-import com.banking.model.Customer;
+import com.banking.model.*;
 
 import java.util.HashSet;
 
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.mapstruct.factory.Mappers;
+import com.banking.utility.CustomerMapper;
+
 public class DatabaseConnection {
-	private static volatile DatabaseConnection instance;
 	
-	// TODO delete this later, only for testing purposes
-	HashSet<Customer> customers = new HashSet<Customer>();
+	CustomerMapper mapper = Mappers.getMapper(CustomerMapper.class);
 	
-	private DatabaseConnection() {
-	}
-	
-	public static DatabaseConnection getInstance() {
-		if(instance == null) {
-			// TODO instantiate
-			instance = new DatabaseConnection();
-		}
+	public Connection getConnection() {
+		String dbURL = "jdbc:mysql://localhost:3306/banking?useSSL=false";
+		String dbUsername = "root";
+		String dbPassword = "d3v|Lhijinx";
 		
-		return instance;
-	}
-	
-	public void createCustomer(UUID id, String name, String email, String phoneNumber){
-		// TODO dummy code, make actually connect to database
-		customers.add(new Customer(id, name, email, phoneNumber));
-	}
-	
-	public Customer getCustomer(String id) throws InvalidCustomerException {
-		if(customers.contains(new Customer(UUID.fromString(id), "", "", ""))) {
-			for(Customer c : customers) {
-				if(c.equals(new Customer(UUID.fromString(id), "", "", ""))) {
-					return c;
-				}
+		try {
+			Connection conn = DriverManager.getConnection(dbURL, dbUsername, dbPassword);
+			
+			if(conn != null) {
+				return conn;
 			}
-			return null;
+			else {
+				System.out.println("Incorrect Credentials");
+			}
 		}
-		else {
-			throw new InvalidCustomerException("No customer of ID " + id);
+		catch(SQLException e) {
+			System.out.println("DB Connection unsuccessful.\n"+e.getMessage());
+			e.printStackTrace();
 		}
+		return null;
+	}
+	
+	private Customer mapCustomerRow(ResultSet result) throws SQLException{
+		Customer customer = new Customer();
+		customer.setID(result.getInt("CustomerId"));
+		customer.setEmail(result.getString("Email"));
+		customer.setName(result.getString("FullName"));
+		customer.setPhoneNumber(result.getString("PhoneNumber"));
+		return customer;
+	}
+	
+	public void createCustomer(CustomerDTO newCustomer){
+		String sql = "INSERT INTO customer (FullName, Email, PhoneNumber) VALUES (?, ?, ?)";
+		
+		try(
+				Connection conn = getConnection();
+				PreparedStatement statement = conn.prepareStatement( sql , Statement.RETURN_GENERATED_KEYS )){
+			statement.setString(1, newCustomer.getName());
+			statement.setString(2, newCustomer.getEmail());
+			statement.setString(3, newCustomer.getPhoneNumber());
+			
+			try {
+				int affectedRows = statement.executeUpdate();
+				if(affectedRows > 0) {
+					try( ResultSet generatedKeys = statement.getGeneratedKeys()){
+						if(generatedKeys.next()) {
+							long newId = generatedKeys.getLong(1);
+							System.out.println("New customer account created.\n\t" + newCustomer.getName() + ", ID: " + newId);
+						}
+					}
+				}
+			} catch(SQLException e) {
+				System.out.println("New customer add failed.");
+				e.printStackTrace();
+			}
+			
+		} catch (SQLException e) {
+			System.out.println("Connection failed.");
+			e.printStackTrace();
+		}
+	}
+	
+	public List<CustomerDTO> getAllCustomers(){
+		String sql = "SELECT * FROM customer";
+		
+		List<CustomerDTO> customers = new ArrayList<>();
+		
+		try(Connection conn = getConnection();
+				Statement statement = conn.createStatement();){
+			ResultSet result = statement.executeQuery(sql);
+			
+			while(result.next()) {
+				customers.add(mapper.toDto( mapCustomerRow(result) ));
+			}
+			return customers;
+		} catch (SQLException e) {
+			System.out.println("Connection failed.");
+			e.printStackTrace();
+		}
+		return null;
+	}
+	
+	public boolean checkCustomerExists(int id) {
+		String sql = "SELECT * FROM customer WHERE CustomerId=?";
+		
+		try(
+				Connection conn = getConnection();
+				PreparedStatement statement = conn.prepareStatement( sql)){
+			statement.setInt(1, id);
+			
+						
+			try (ResultSet result = statement.executeQuery();){
+				return result.next();
+			} catch(Exception e) {
+				System.out.println("Customer exisiting check failed.");
+				e.printStackTrace();
+			}
+			
+		}catch(SQLException e) {
+			System.out.println("Connection failed.");
+			e.printStackTrace();
+		}
+		return false;
+	}
+	
+	public void createAccount(Account newAccount) {
+		String sql = "INSERT INTO bank_account (CustomerId, AccountType, Balance, DateCreated, InterestRate) VALUES (?, ?, ?, ?, ?)";
+		
+		try(
+				Connection conn = getConnection();
+				PreparedStatement statement = conn.prepareStatement( sql , Statement.RETURN_GENERATED_KEYS )){
+			statement.setInt(1, newAccount.getCustomerId());
+			statement.setString(2, newAccount.getAccountType().name());
+			statement.setDouble(3, newAccount.getAccountBalance());
+			statement.setObject(4, newAccount.getDateCreated());
+			statement.setDouble(5, newAccount.getInterestRate());
+			
+			try {
+				int affectedRows = statement.executeUpdate();
+				if(affectedRows > 0) {
+					try( ResultSet generatedKeys = statement.getGeneratedKeys()){
+						if(generatedKeys.next()) {
+							long newId = generatedKeys.getLong(1);
+							System.out.println("New account created.\n\tCustomer ID: " + newAccount.getCustomerId() + ", ID: " + newId);
+						}
+					}
+				}
+			} catch(SQLException e) {
+				System.out.println("New account add failed.");
+				e.printStackTrace();
+			}
+		} catch (SQLException e) {
+			System.out.println("Connection failed.");
+			e.printStackTrace();
+		}
+	}
+	
+	public boolean checkAccountExists(long id) {
+		String sql = "SELECT * FROM bank_account WHERE AccountNumber=?";
+		
+		try(
+				Connection conn = getConnection();
+				PreparedStatement statement = conn.prepareStatement( sql)){
+			statement.setLong(1, id);
+			
+						
+			try (ResultSet result = statement.executeQuery();){
+				return result.next();
+			} catch(Exception e) {
+				System.out.println("Account exisiting check failed.");
+				e.printStackTrace();
+			}
+			
+		}catch(SQLException e) {
+			System.out.println("Connection failed.");
+			e.printStackTrace();
+		}
+		return false;
+	}
+
+	public double getAccountBalance(long id) {
+		String sql = "SELECT Balance FROM bank_account WHERE AccountNumber=?";
+		
+		try(Connection conn = getConnection();
+				PreparedStatement statement = conn.prepareStatement( sql )){
+			statement.setLong(1, id);
+			
+			
+			try (ResultSet result = statement.executeQuery();){
+				if(result.next()) {
+					return result.getDouble("Balance");
+				}
+			} catch(Exception e) {
+				System.out.println("Account exisiting check failed.");
+				e.printStackTrace();
+			}
+			
+		} catch (SQLException e) {
+			System.out.println("Connection failed.");
+			e.printStackTrace();
+		}
+		return 0.0;
+	}
+	
+	public static void main(String[] args) {
+		DatabaseConnection dbc = new DatabaseConnection();
+		//Connection conn = dbc.getConnection();
+		
+		//dbc.createCustomer(new CustomerDTO(0, "Nitori Kawashiro", "nitori@kappanet.com", "+81-080-152-5524"));
+		
+		
 	}
 }

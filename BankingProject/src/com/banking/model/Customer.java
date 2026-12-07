@@ -4,12 +4,16 @@ import java.util.UUID;
 
 public class Customer {
 	
-	private UUID id;
+	private int id;
 	private String name;
 	private String email;
 	private String phoneNumber;
 	
-	public UUID getID() {
+	public void setID(int id) {
+		this.id = id;
+	}
+	
+	public int getID() {
 		return id;
 	}
 	
@@ -43,19 +47,15 @@ public class Customer {
 	}
 	
 	@Override
-	public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Customer user = (Customer) o;
-        return id == user.id; // Compare only by ID
-    }
-	
-	@Override
 	public int hashCode() {
 		return Objects.hash(id);
 	}
+	
+	public Customer() {
+		
+	}
 
-	public Customer(UUID id, String name, String email, String phoneNumber){
+	public Customer(int id, String name, String email, String phoneNumber){
 		this.id = id;
 		this.name = name;
 		this.email = email;

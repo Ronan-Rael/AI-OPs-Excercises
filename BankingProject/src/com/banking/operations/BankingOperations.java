@@ -7,18 +7,19 @@ import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.InvalidAccountException;
 import com.banking.exception.InvalidCustomerException;
 
+import com.banking.model.*;
+
 public class BankingOperations implements BankOperations{
 	
 	DatabaseConnection db;
 	
 	public BankingOperations(){
-		db = DatabaseConnection.getInstance();
 	}
 	
 	@Override
-	public void createCustomer(UUID id, String name, String email, String phoneNumber) {
+	public void createCustomer(int id, String name, String email, String phoneNumber) {
 		// TODO Auto-generated method stub
-		db.createCustomer(id, name, email, phoneNumber);
+		db.createCustomer(new CustomerDTO(id, name, email, phoneNumber));
 	}
 
 	@Override
@@ -28,9 +29,8 @@ public class BankingOperations implements BankOperations{
 	}
 
 	@Override
-	public void viewCustomerDetails(UUID id) throws InvalidCustomerException {
+	public void viewCustomerDetails(int id) throws InvalidCustomerException {
 		// TODO Auto-generated method stub
-		System.out.println(db.getCustomer(id.toString()));
 	}
 
 	@Override

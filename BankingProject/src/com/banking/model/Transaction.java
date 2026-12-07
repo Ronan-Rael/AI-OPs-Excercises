@@ -1,5 +1,5 @@
 package com.banking.model;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class Transaction {
 	
@@ -9,7 +9,7 @@ public class Transaction {
 	private double amount;
 	// Records the two participants in the transaction.
 	private String transactionRef;
-	private LocalDate transactionDate;
+	private LocalDateTime transactionDateTime;
 	
 	public int getTransactionId() {
 		return transactionID;
@@ -18,8 +18,6 @@ public class Transaction {
 	public int getAccountNumber() {
 		return accountNumber;
 	}
-
-
 
 	public void setAccountNumber(int accountNumber) {
 		this.accountNumber = accountNumber;
@@ -63,23 +61,23 @@ public class Transaction {
 
 
 
-	public LocalDate getTransactionDate() {
-		return transactionDate;
+	public LocalDateTime getTransactionDate() {
+		return transactionDateTime;
 	}
 
 
 
-	public void setTransactionDate(LocalDate transactionDate) {
-		this.transactionDate = transactionDate;
+	public void setTransactionDate(LocalDateTime transactionDateTime) {
+		this.transactionDateTime = transactionDateTime;
 	}
 	
-	Transaction(int transactionID, int accountNumber, TransactionType transactionType, double amount, String transactionRef, LocalDate transactionDate){
+	Transaction(int transactionID, int accountNumber, TransactionType transactionType, double amount, String transactionRef, LocalDateTime transactionDateTime){
 		this.transactionID = transactionID;
 		this.accountNumber = accountNumber;
 		this.transactionType = transactionType;
 		this.amount = amount;
 		this.transactionRef = transactionRef;
-		this.transactionDate = transactionDate;
+		this.transactionDateTime = transactionDateTime;
 	}
 
 	public static void main(String[] args) {

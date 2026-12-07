@@ -6,8 +6,9 @@ import java.util.UUID;
 
 public class CurrentAccount extends Account{
 	
-	CurrentAccount(long accountNumber, UUID customerId, double accountBalance, LocalDate dateCreated){
+	public CurrentAccount(long accountNumber, int customerId, double accountBalance, LocalDate dateCreated){
 		super(accountNumber, customerId, AccountType.CURRENT, accountBalance, dateCreated);
+		this.interestRate = 0.0;
 	}
 	
 	@Override

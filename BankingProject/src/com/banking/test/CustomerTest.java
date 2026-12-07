@@ -23,13 +23,12 @@ class CustomerTest {
 	// Test Customer equality
 	@Test
 	void equality() {
-		UUID id = UUID.randomUUID();
-		Customer c1 = new Customer(id, "", "", "");
-		Customer c2 = new Customer(id, "a", "b", "c");
+		Customer c1 = new Customer(0, "", "", "");
+		Customer c2 = new Customer(0, "a", "b", "c");
 		
 		assertEquals(c1, c2);
 		
-		Customer c3 = new Customer(UUID.randomUUID(), "a", "b", "c");
+		Customer c3 = new Customer(1, "a", "b", "c");
 		
 		assertNotEquals(c2, c3);
 	}
@@ -38,7 +37,7 @@ class CustomerTest {
 	@Test
 	void invalid() {
 		try {
-			bankOps.viewCustomerDetails(UUID.randomUUID());
+			bankOps.viewCustomerDetails(0);
 			fail("No exception.");
 		} catch (InvalidCustomerException e) {
 			System.out.println("Proper Exception");

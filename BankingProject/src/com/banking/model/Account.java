@@ -2,25 +2,29 @@ package com.banking.model;
 
 import java.time.LocalDate;
 import java.util.Objects;
-import java.util.UUID;
 
 public abstract class Account {
 	
 	protected long accountNumber;
-	protected UUID customerID;
+	protected int customerID;
 	protected AccountType accountType;
 	protected double accountBalance;
 	protected LocalDate dateCreated;
+	protected double interestRate;
+	
+	public double getInterestRate() {
+		return this.interestRate;
+	}
 	
 	public long getAccountNumber(){
 		return accountNumber;
 	}
 	
-	public UUID getCustomerId() {
+	public int getCustomerId() {
 		return customerID;
 	}
 
-	public void setCustomerId(UUID customerId) {
+	public void setCustomerId(int customerId) {
 		this.customerID = customerId;
 	}
 
@@ -69,7 +73,7 @@ public abstract class Account {
 		this.dateCreated = dateCreated;
 	}
 	
-	Account(long accountNumber, UUID customerID, AccountType accountType, double accountBalance, LocalDate dateCreated){
+	Account(long accountNumber, int customerID, AccountType accountType, double accountBalance, LocalDate dateCreated){
 		this.accountNumber = accountNumber;
 		this.customerID = customerID;
 		this.accountType = accountType;

@@ -41,14 +41,14 @@ public class MainTester {
 				System.out.println("Enter customer phone number: ");
 				String number = sc.nextLine();
 				
-				Customer newCust = new Customer(UUID.randomUUID(), name, email, number);
+				Customer newCust = new Customer(0, name, email, number);
 				customers.add(newCust);
 				break;
 			case 2:
 				System.out.println("Creating bank account.");
 				System.out.println("Enter customer ID: ");
 				UUID custID = UUID.fromString(sc.nextLine());
-				if(!customers.contains(new Customer(custID, "", "", ""))) {
+				if(!customers.contains(new Customer(0, "", "", ""))) {
 					throw new InvalidCustomerException("No such customer with ID " + custID);
 				}
 				break;

@@ -4,10 +4,14 @@ import java.time.LocalDateTime;
 public class Transaction {
 	
 	private int transactionID;
-	private int accountNumber;
+	private long accountNumber;
 	private TransactionType transactionType;
 	private double amount;
 	// Records the two participants in the transaction.
+	// Format rules:
+	// Withdrawl: <AccountID>WX
+	// Deposit: <AccountID>DX
+	// Transfer: <Account1ID>T<Account2ID>
 	private String transactionRef;
 	private LocalDateTime transactionDateTime;
 	
@@ -15,7 +19,7 @@ public class Transaction {
 		return transactionID;
 	}
 
-	public int getAccountNumber() {
+	public long getAccountNumber() {
 		return accountNumber;
 	}
 
@@ -71,7 +75,7 @@ public class Transaction {
 		this.transactionDateTime = transactionDateTime;
 	}
 	
-	Transaction(int transactionID, int accountNumber, TransactionType transactionType, double amount, String transactionRef, LocalDateTime transactionDateTime){
+	public Transaction(int transactionID, long accountNumber, TransactionType transactionType, double amount, String transactionRef, LocalDateTime transactionDateTime){
 		this.transactionID = transactionID;
 		this.accountNumber = accountNumber;
 		this.transactionType = transactionType;

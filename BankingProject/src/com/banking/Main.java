@@ -114,9 +114,57 @@ public class Main {
 				break;
 			case 4:
 				System.out.println("Depositing money.");
+				
+				long accountToDeposit;
+				double toDeposit;
+				
+				while(true) {
+					while(true) {
+						try {
+							System.out.println("Enter account ID:");
+							accountToDeposit = sc.nextInt();
+							sc.nextLine();
+							break;
+						} catch(InputMismatchException e) {
+							System.out.println("Please input a valid integer for customer ID.");
+							sc.nextLine();
+						}
+					}
+					
+					if((accountToDeposit < 0) || dbc.checkAccountExists(accountToDeposit)) {
+						break;
+					}
+					System.out.println("Account could not be fetched. Try again, or enter -1 as an ID to exit.");
+				}
+				if(accountToDeposit < 0) {
+					break;
+				}
+				
+				while(true) {				
+					System.out.println("Enter a non-negative amount to deposit, or a negative amount to quit.");
+				
+					toDeposit = InputUtility.getValidNumber(sc);
+					if(toDeposit < 0) {
+						break;
+					}
+					if(toDeposit + dbc.getAccountBalance(accountToDeposit) < 9999999999.99) {
+						break;
+					}
+					else {
+						System.out.println("Deposit would cause account to exceed maximum allowed balance.");
+					}
+				}
+
+				if(toDeposit < 0) {
+					break;
+				}
+				
+				
+				dbc.deposit(accountToDeposit, toDeposit);
 				break;
 			case 5:
 				System.out.println("Withdrawing money.");
+				
 				break;
 			case 6:
 				System.out.println("Checking account balance.");

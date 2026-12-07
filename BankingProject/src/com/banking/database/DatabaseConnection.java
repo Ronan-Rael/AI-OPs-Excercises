@@ -16,6 +16,7 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -210,12 +211,75 @@ public class DatabaseConnection {
 		return 0.0;
 	}
 	
+	public void logTransaction(Transaction transaction) {
+		String sql = "INSERT INTO bank_transaction (AccountNumber, TransactionType, Amount, TransactionReference, TransactionDate) VALUES (?, ?, ?, ?, ?)";
+		
+		try(
+				Connection conn = getConnection();
+				PreparedStatement statement = conn.prepareStatement( sql , Statement.RETURN_GENERATED_KEYS )){
+			statement.setLong(1, transaction.getAccountNumber());
+			statement.setString(2, transaction.getTransactionType().name());
+			statement.setDouble(3, transaction.getAmount());
+			statement.setString(4, transaction.getTransactionRef());
+			statement.setObject(5, transaction.getTransactionDate());
+			
+			try {
+				int affectedRows = statement.executeUpdate();
+				if(affectedRows > 0) {
+					try( ResultSet generatedKeys = statement.getGeneratedKeys()){
+						if(generatedKeys.next()) {
+							long newId = generatedKeys.getLong(1);
+							System.out.println("New transaction logged at " + transaction.getTransactionDate() + ".\n\t" + transaction.getTransactionRef() + ", ID: " + newId);
+						}
+					}
+				}
+			} catch(SQLException e) {
+				System.out.println("New transaction log failed.");
+				e.printStackTrace();
+			}
+			
+		} catch (SQLException e) {
+			System.out.println("Connection failed.");
+			e.printStackTrace();
+		}
+	}
+	
+	public void deposit(long id, double amount) {
+		String sql = "UPDATE bank_account SET Balance = Balance + ? WHERE AccountNumber = ?";
+		
+		try(
+				Connection conn = getConnection();
+				PreparedStatement statement = conn.prepareStatement( sql)){
+				statement.setDouble(1, amount);
+				statement.setLong(2, id);
+						
+			try{
+				statement.executeUpdate();
+			} catch(SQLException e) {
+				System.out.println("Account balance update failed");
+				e.printStackTrace();
+			}
+			
+		}catch(SQLException e) {
+			System.out.println("Connection failed.");
+			e.printStackTrace();
+		}
+	}
+	
+	public void depositTransaction(long id, double amount) {
+		logTransaction(new Transaction(0, id, TransactionType.DEPOSIT, amount, id + "WX", LocalDateTime.now()));
+	}
+	
+	public void withdraw(long id, double amount) {
+		
+	}
+	
 	public static void main(String[] args) {
 		DatabaseConnection dbc = new DatabaseConnection();
 		//Connection conn = dbc.getConnection();
 		
 		//dbc.createCustomer(new CustomerDTO(0, "Nitori Kawashiro", "nitori@kappanet.com", "+81-080-152-5524"));
 		
-		
+		//dbc.logTransaction(new Transaction(0, 2, TransactionType.DEPOSIT, 20.00, "2wX", LocalDateTime.now()));
 	}
 }

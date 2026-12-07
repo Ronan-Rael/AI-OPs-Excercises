@@ -268,6 +268,7 @@ public class DatabaseConnection {
 	
 	public void depositTransaction(long id, double amount) {
 		logTransaction(new Transaction(0, id, TransactionType.DEPOSIT, amount, id + "WX", LocalDateTime.now()));
+		
 	}
 	
 	public void withdraw(long id, double amount) {

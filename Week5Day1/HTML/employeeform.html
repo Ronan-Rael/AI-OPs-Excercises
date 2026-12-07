@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+
+<html>
+<h1>Employee Registration</h1> 
+<form action="/submit" method="post">
+    <fieldset>
+        <legend>Personal Information</legend>
+
+        <label for="firstName">First Name*:</label> <br>
+        <input type="text" id="firstName" name="firstName" required><br>
+
+        <label for="lastName">Last Name*:</label> <br>
+        <input type="text" id="lastName" name="lastName" required><br>
+
+        <label for="dateOfBirth">Date Of Birth*:</label> <br>
+        <input type="date" id="dateOfBirth" name="dateOfBirth" required><br>
+
+        <label for="gender">Gender*:</label> <br>
+        <label class="radio-option">
+            <input type="radio" name="gender" value="male" checked>
+            Male
+        </label>
+
+        <label class="radio-option">
+            <input type="radio" name="gender" value="female">
+            Female
+        </label>
+
+        <label class="radio-option">
+            <input type="radio" name="gender" value="other">
+            Other
+        </label>
+    </fieldset>
+
+    <fieldset>
+        <legend>Contact Information</legend>
+
+        <label for="emailAddress">Email Address*:</label> <br>
+        <input type="text" id="emailAddress" name="emailAddress" required><br>
+
+        <label for="phoneNumber">Phone Number*:</label> <br>
+        <input type="tel" id="phoneNumber" name="phoneNumber" autocomplete="tel" placeholder = "10-digit number" required><br>
+
+        <label for="address">Address:</label> <br>
+        <textarea id="address" name="address"></textarea><br>
+
+        <label for="city">City:</label> <br>
+        <input type="text" id="city" name="city"><br>
+
+        <label for="postal-code">Postal Code:</label> <br>
+        <input 
+        type="text" 
+        id="postal-code" 
+        name="postal-code" 
+        inputmode="numeric" 
+        autocomplete="postal-code" 
+        pattern="\d{5}(-\d{4})?" 
+        title="Enter a 5-digit ZIP code (e.g., 90210) or ZIP+4 (e.g., 90210-1234)" 
+        required
+        >
+    </fieldset>
+        
+    <fieldset>
+        <legend>Employment Information</legend>
+
+        <label for="employeeID">Employee ID*:</label> <br>
+        <input 
+        type="text" 
+        id="employeeID" 
+        name="employeeID" 
+        pattern="TN\d{4}" 
+        title="Enter a employee ID starting with TN, then four digits." 
+        required
+        > <br>
+
+        <label for="department">Department*:</label> <br>
+        <select id="department" name="department" required>
+            <option value="" disabled selected>-- Select Department --</option>
+            <option value="administrative">Administrative</option>
+            <option value="engineering">Engineering</option>
+            <option value="human resources">Human Resources</option>
+            <option value="cloud operations">Cloud Operations</option>
+            <option value="quality assurance">Quality Assurance</option>
+        </select> <br>
+
+        <label for="designation">Designation*:</label> <br>
+        <input 
+        type="text" 
+        id="designation" 
+        name="designation" 
+        required> <br>
+
+        <label for="dateOfJoining">Date Of Joining*:</label> <br>
+        <input type="date" id="dateOfJoining" name="dateOfJoining" required><br>
+
+        <label for="salary">Yearly Salary:</label> <br>
+        <input id="salary" type="number" min="0" step="0.01" /> <br>
+
+        <label for="employmentType">Employment Type*:</label> <br>
+        <select id="employmentType" name="employmentType" required>
+            <option value="" disabled selected>-- Select Type --</option>
+            <option value="temporary">Temporary</option>
+            <option value="internship">Internship</option>
+            <option value="full-time">Full-Time</option>
+            <option value="part-time">Part-Time</option>
+            <option value="contractor">Contractor</option>
+        </select> <br>
+    </fieldset>
+
+    <fieldset>
+        <legend>Additional Details</legend>
+
+        <label for="imageUpload">Upload Employee Photo:</label><br>
+        <input type="file" id="imageUpload" name="image" accept="image/*"> <br>
+
+        <label for="theme-color">Choose an ID color:</label> <br>
+        <input type="color" id="theme-color" name="theme-color" value="#3b82f6" /> <br>
+        
+
+        <label for="yearsOO">Years of experience:</label> <br>
+        <output id="yearsOutput" for="yearsOO">5</output>
+        <input type="range" id="yearsOO" name="yearsOO" min="0" max="10" value="5" step="1" oninput="yearsOutput.value = this.value"><br>
+
+        <label for="skills">Skills:</label> <br>
+        <div id="skills">
+            <input type="checkbox" id="java" name="java" value="java" />
+            <label for="java">Java</label>
+            <input type="checkbox" id="python" name="python" value="python" />
+            <label for="python">Python</label>
+            <input type="checkbox" id="react" name="react" value="react" />
+            <label for="react">React</label>
+            <input type="checkbox" id="sql" name="sql" value="sql" />
+            <label for="sql">SQL</label>
+            <input type="checkbox" id="cloud" name="cloud" value="cloud" />
+            <label for="cloud">Cloud</label>
+        </div>
+    </fieldset>
+
+    <button type="register">Register Employee</button>
+</form>
+</html>

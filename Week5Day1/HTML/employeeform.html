@@ -56,7 +56,6 @@
         autocomplete="postal-code" 
         pattern="\d{5}(-\d{4})?" 
         title="Enter a 5-digit ZIP code (e.g., 90210) or ZIP+4 (e.g., 90210-1234)" 
-        required
         >
     </fieldset>
         
@@ -68,7 +67,7 @@
         type="text" 
         id="employeeID" 
         name="employeeID" 
-        pattern="TN\d{4}" 
+        pattern="^TN\d{4}$" 
         title="Enter a employee ID starting with TN, then four digits." 
         required
         > <br>
@@ -138,6 +137,6 @@
 
     <input type="checkbox" id="verify" name="verify" value="verify" required/>
     <label for="verify">I confirm that the information provided is correct.*</label><br>
-    <button type="clear">Clear Form</button> <button type="submit">Register Employee</button>
+    <button type="reset">Clear Form</button> <button type="submit">Register Employee</button>
 </form>
 </html>

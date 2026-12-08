@@ -78,6 +78,8 @@ public class DatabaseConnection {
 							long newId = generatedKeys.getLong(1);
 							System.out.println("New customer account created.\n\t" + newCustomer.getName() + ", ID: " + newId);
 						}
+					} catch(Exception e) {
+						e.printStackTrace();
 					}
 				}
 			} catch(SQLException e) {

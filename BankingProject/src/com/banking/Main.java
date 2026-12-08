@@ -115,6 +115,10 @@ public class Main {
 				List<CustomerDTO> customers = dbc.getAllCustomers();
 				for(CustomerDTO c : customers) {
 					System.out.println(c);
+					List<Account> accountsOfC = dbc.getCustomerAccounts(c.getID());
+					for(Account a : accountsOfC) {
+						System.out.println("\t" + a);
+					}
 				}
 				
 				System.out.println("Press enter to continue to the main menu.");
@@ -203,9 +207,8 @@ public class Main {
 					System.out.println("Account " + accountToView + " has no transactions...");
 				}
 				
-				for(Transaction t : transactions) {
-					System.out.println(t);
-				}
+				transactions.stream()
+							.forEach(System.out::println);
 				
 				System.out.println("Press enter to continue to the main menu.");
 				sc.nextLine();

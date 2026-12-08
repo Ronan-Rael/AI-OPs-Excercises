@@ -20,6 +20,10 @@ public abstract class Account {
 		return accountNumber;
 	}
 	
+	public void setAccountNumber(long accountNumber) {
+		this.accountNumber = accountNumber;
+	}
+	
 	public int getCustomerId() {
 		return customerID;
 	}
@@ -71,6 +75,10 @@ public abstract class Account {
 
 	public void setDateCreated(LocalDate dateCreated) {
 		this.dateCreated = dateCreated;
+	}
+	
+	Account(){
+		
 	}
 	
 	Account(long accountNumber, int customerID, AccountType accountType, double accountBalance, LocalDate dateCreated){

@@ -6,6 +6,11 @@ import java.util.UUID;
 
 public class CurrentAccount extends Account{
 	
+	public CurrentAccount(){
+		super();
+		this.accountType = AccountType.CURRENT;
+	}
+	
 	public CurrentAccount(long accountNumber, int customerId, double accountBalance, LocalDate dateCreated){
 		super(accountNumber, customerId, AccountType.CURRENT, accountBalance, dateCreated);
 		this.interestRate = 0.0;

@@ -7,7 +7,7 @@ public class InvalidAccountException extends Exception{
 	 */
 	private static final long serialVersionUID = 2L;
 	
-	InvalidAccountException(String message){
+	public InvalidAccountException(String message){
 		super(message);
 	}
 

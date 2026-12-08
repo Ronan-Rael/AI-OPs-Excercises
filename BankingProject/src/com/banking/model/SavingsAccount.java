@@ -12,6 +12,11 @@ public class SavingsAccount extends Account{
 		this.interestRate = interestRate;
 	}
 	
+	public SavingsAccount() {
+		super();
+		this.accountType = AccountType.SAVINGS;
+	}
+	
 	public SavingsAccount(long accountNumber, int customerId, double accountBalance, LocalDate dateCreated, double interestRate){
 		super(accountNumber, customerId, AccountType.SAVINGS, accountBalance, dateCreated);
 		this.interestRate = interestRate;

@@ -2,6 +2,7 @@ package com.banking.database;
 
 import java.util.UUID;
 
+import com.banking.exception.InvalidAccountException;
 import com.banking.exception.InvalidCustomerException;
 import com.banking.model.*;
 
@@ -17,6 +18,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -99,7 +101,8 @@ public class DatabaseConnection {
 			ResultSet result = statement.executeQuery(sql);
 			
 			while(result.next()) {
-				customers.add(mapper.toDto( mapCustomerRow(result) ));
+				Customer c = mapCustomerRow(result);
+				customers.add(mapper.toDto( c ));
 			}
 			return customers;
 		} catch (SQLException e) {
@@ -375,6 +378,56 @@ public class DatabaseConnection {
 				transactions.add(mapTransactionRow(result));
 			}
 			return transactions;
+		} catch (SQLException e) {
+			System.out.println("Connection failed.");
+			e.printStackTrace();
+		}
+		return null;
+	}
+	
+	private Account mapAccountRow(ResultSet result) throws SQLException, InvalidAccountException{
+		Account account;
+		switch(result.getString("AccountType")) {
+		case("SAVINGS"):
+			account = new SavingsAccount();
+			((SavingsAccount) account).setInterestRate(result.getDouble("InterestRate"));
+			break;
+		case("CURRENT"):
+			account = new CurrentAccount();
+			break;
+		default:
+			throw new InvalidAccountException("Account lacks a type!");
+		}
+		
+		account.setAccountBalance(result.getDouble("Balance"));
+		account.setAccountNumber(result.getLong("AccountNumber"));
+		account.setCustomerId(result.getInt("CustomerId"));
+		account.setDateCreated(result.getObject("DateCreated", LocalDate.class));
+		return account;
+	}
+	
+	public List<Account> getCustomerAccounts(int id){
+		String sql = "SELECT * FROM bank_account WHERE CustomerId = ?";
+		List<Account> accounts = new ArrayList<>();
+		
+		try(Connection conn = getConnection();
+				PreparedStatement statement = conn.prepareStatement(sql);){
+			
+			statement.setInt(1, id);
+			ResultSet result = statement.executeQuery();
+			
+			while(result.next()) {
+				try{
+					accounts.add(mapAccountRow(result));
+				} catch(InvalidAccountException e) {
+					System.out.println("An account associated with customer " + id + " lacks a valid type!");
+					e.printStackTrace();
+				} catch (SQLException e) {
+					System.out.println("An account associated with customer " + id + " lacks a valid structure!");
+					e.printStackTrace();
+				}
+			}
+			return accounts;
 		} catch (SQLException e) {
 			System.out.println("Connection failed.");
 			e.printStackTrace();

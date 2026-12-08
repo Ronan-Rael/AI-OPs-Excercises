@@ -45,6 +45,9 @@ public class Main {
 				CustomerDTO newCust = new CustomerDTO(0, name, email, number);
 				dbc.createCustomer(newCust);
 				
+				
+				System.out.println("Press enter to continue to the main menu.");
+				sc.nextLine();
 				break;
 			case 2:
 				System.out.println("Creating bank account.");
@@ -86,14 +89,14 @@ public class Main {
 					starterBalance = InputUtility.getValidSavingsBalance(sc);
 					
 					System.out.println("Enter interest rate: ");
-					interest = InputUtility.getValidNumber(sc);
+					interest = InputUtility.getValidPositiveNumber(sc);
 										
 					newAccount = new SavingsAccount(0, customerId, starterBalance, LocalDate.now(), interest);
 					dbc.createAccount(newAccount);
 					break;
 				case CURRENT:
 					System.out.println("Enter starting balance: ");
-					starterBalance = InputUtility.getValidNumber(sc);
+					starterBalance = InputUtility.getValidPositiveNumber(sc);
 					
 					newAccount = new CurrentAccount(0, customerId, starterBalance, LocalDate.now());
 					dbc.createAccount(newAccount);
@@ -104,6 +107,8 @@ public class Main {
 					break;
 				}
 				
+				System.out.println("Press enter to continue to the main menu.");
+				sc.nextLine();
 				break;
 			case 3:
 				System.out.println("Viewing customer details.");
@@ -111,97 +116,104 @@ public class Main {
 				for(CustomerDTO c : customers) {
 					System.out.println(c);
 				}
+				
+				System.out.println("Press enter to continue to the main menu.");
+				sc.nextLine();
 				break;
 			case 4:
 				System.out.println("Depositing money.");
 				
-				long accountToDeposit;
-				double toDeposit;
+				long accountToDeposit = InputUtility.getValidAccountNumber(sc, dbc);
 				
-				while(true) {
-					while(true) {
-						try {
-							System.out.println("Enter account ID:");
-							accountToDeposit = sc.nextInt();
-							sc.nextLine();
-							break;
-						} catch(InputMismatchException e) {
-							System.out.println("Please input a valid integer for customer ID.");
-							sc.nextLine();
-						}
-					}
-					
-					if((accountToDeposit < 0) || dbc.checkAccountExists(accountToDeposit)) {
-						break;
-					}
-					System.out.println("Account could not be fetched. Try again, or enter -1 as an ID to exit.");
-				}
+				
 				if(accountToDeposit < 0) {
 					break;
 				}
 				
-				while(true) {				
-					System.out.println("Enter a non-negative amount to deposit, or a negative amount to quit.");
+				double toDeposit = InputUtility.getValidDeposit(sc, dbc, accountToDeposit);
 				
-					toDeposit = InputUtility.getValidNumber(sc);
-					if(toDeposit < 0) {
-						break;
-					}
-					if(toDeposit + dbc.getAccountBalance(accountToDeposit) < 9999999999.99) {
-						break;
-					}
-					else {
-						System.out.println("Deposit would cause account to exceed maximum allowed balance.");
-					}
-				}
-
 				if(toDeposit < 0) {
 					break;
 				}
 				
+				dbc.depositTransaction(accountToDeposit, toDeposit);
 				
-				dbc.deposit(accountToDeposit, toDeposit);
+				System.out.println("Press enter to continue to the main menu.");
+				sc.nextLine();
 				break;
 			case 5:
 				System.out.println("Withdrawing money.");
+				long accountToWithdraw = InputUtility.getValidAccountNumber(sc, dbc);
 				
+				if(accountToWithdraw < 0) {
+					break;
+				}
+				
+				double toWithdraw = InputUtility.getValidWithdrawl(sc, dbc, accountToWithdraw);
+				
+				if(toWithdraw < 0) {
+					break;
+				}
+				dbc.withdrawlTransaction(accountToWithdraw, toWithdraw);
+				
+				System.out.println("Press enter to continue to the main menu.");
+				sc.nextLine();
 				break;
 			case 6:
 				System.out.println("Checking account balance.");
-				long accountId;
-				while(true) {
-					while(true) {
-						try {
-							System.out.println("Enter account ID:");
-							accountId = sc.nextLong();
-							sc.nextLine();
-							break;
-						} catch(InputMismatchException e) {
-							System.out.println("Please input a valid integer for account ID.");
-							sc.nextLine();
-						}
-					}
-					
-					if((accountId < 0) || dbc.checkAccountExists(accountId)) {
-						break;
-					}
-					System.out.println("Account could not be fetched. Try again, or enter -1 as an ID to exit.");
-				}
-				if(accountId < 0) {
+				long accountNumber = InputUtility.getValidAccountNumber(sc, dbc);
+				if(accountNumber < 0) {
 					break;
 				}
-				double accountBalance = dbc.getAccountBalance(accountId);
+				double accountBalance = dbc.getAccountBalance(accountNumber);
 				System.out.println("Account Balance: " + accountBalance);
+				
+				System.out.println("Press enter to continue to the main menu.");
+				sc.nextLine();
 				break;
 			case 7:
 				System.out.println("Transferring money.");
+				System.out.println("Enter the account the transfer will be From.");
+				long accountNumber1 = InputUtility.getValidAccountNumber(sc, dbc);
+				if(accountNumber1 < 0) {
+					break;
+				}
+				System.out.println("Enter the account the transfer will be To.");
+				long accountNumber2 = InputUtility.getValidAccountNumber(sc, dbc);
+				if(accountNumber2 < 0) {
+					break;
+				}
+				
+				double toTransfer = InputUtility.getValidTransfer(sc, dbc, accountNumber1, accountNumber2);
+				if(toTransfer < 0) {
+					break;
+				}
+				
+				dbc.transferTransaction(accountNumber1, accountNumber2, toTransfer);
+				
+				System.out.println("Press enter to continue to the main menu.");
+				sc.nextLine();
 				break;
 			case 8:
 				System.out.println("Viewing transaction history.");
+				
+				long accountToView = InputUtility.getValidAccountNumber(sc, dbc);
+				List<Transaction> transactions = dbc.getAccountTransactions(accountToView);
+				if(transactions.size() == 0) {
+					System.out.println("Account " + accountToView + " has no transactions...");
+				}
+				
+				for(Transaction t : transactions) {
+					System.out.println(t);
+				}
+				
+				System.out.println("Press enter to continue to the main menu.");
+				sc.nextLine();
 				break;
 			case 9:
 				System.out.println("Exiting");
 				sc.close();
+				System.exit(0);
 				return;
 			default:
 				System.out.println("Invalid option.");

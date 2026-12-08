@@ -187,6 +187,30 @@ public class DatabaseConnection {
 		return false;
 	}
 
+	public AccountType getAccountType(long id) {
+		String sql = "SELECT AccountType FROM bank_account WHERE AccountNumber=?";
+		
+		try(Connection conn = getConnection();
+				PreparedStatement statement = conn.prepareStatement( sql )){
+			statement.setLong(1, id);
+			
+			
+			try (ResultSet result = statement.executeQuery();){
+				if(result.next()) {
+					return AccountType.valueOf(result.getString("AccountType"));
+				}
+			} catch(Exception e) {
+				System.out.println("Account exisiting check failed.");
+				e.printStackTrace();
+			}
+			
+		} catch (SQLException e) {
+			System.out.println("Connection failed.");
+			e.printStackTrace();
+		}
+		return null;
+	}
+	
 	public double getAccountBalance(long id) {
 		String sql = "SELECT Balance FROM bank_account WHERE AccountNumber=?";
 		
@@ -211,11 +235,10 @@ public class DatabaseConnection {
 		return 0.0;
 	}
 	
-	public void logTransaction(Transaction transaction) {
+	public void logTransaction(Connection conn, Transaction transaction) {
 		String sql = "INSERT INTO bank_transaction (AccountNumber, TransactionType, Amount, TransactionReference, TransactionDate) VALUES (?, ?, ?, ?, ?)";
 		
 		try(
-				Connection conn = getConnection();
 				PreparedStatement statement = conn.prepareStatement( sql , Statement.RETURN_GENERATED_KEYS )){
 			statement.setLong(1, transaction.getAccountNumber());
 			statement.setString(2, transaction.getTransactionType().name());
@@ -244,11 +267,10 @@ public class DatabaseConnection {
 		}
 	}
 	
-	public void deposit(long id, double amount) {
+	public void deposit(Connection conn, long id, double amount) throws SQLException{
 		String sql = "UPDATE bank_account SET Balance = Balance + ? WHERE AccountNumber = ?";
 		
 		try(
-				Connection conn = getConnection();
 				PreparedStatement statement = conn.prepareStatement( sql)){
 				statement.setDouble(1, amount);
 				statement.setLong(2, id);
@@ -257,22 +279,107 @@ public class DatabaseConnection {
 				statement.executeUpdate();
 			} catch(SQLException e) {
 				System.out.println("Account balance update failed");
-				e.printStackTrace();
+				throw e;
 			}
 			
 		}catch(SQLException e) {
+			System.out.println("Statement creation failed.");
+			throw e;
+		}
+	}
+	
+	public void depositTransaction(long id, double amount) {
+		try(Connection conn = getConnection();){
+			this.deposit(conn, id, amount);
+			this.logTransaction(conn, new Transaction(0, id, TransactionType.DEPOSIT, amount, id + "DX", LocalDateTime.now()));
+		} catch (SQLException e) {
 			System.out.println("Connection failed.");
 			e.printStackTrace();
 		}
 	}
 	
-	public void depositTransaction(long id, double amount) {
-		logTransaction(new Transaction(0, id, TransactionType.DEPOSIT, amount, id + "WX", LocalDateTime.now()));
+	public void withdraw(Connection conn, long id, double amount) throws SQLException{
+		String sql = "UPDATE bank_account SET Balance = Balance - ? WHERE AccountNumber = ?";
 		
+		try(
+				PreparedStatement statement = conn.prepareStatement( sql)){
+				statement.setDouble(1, amount);
+				statement.setLong(2, id);
+						
+			try{
+				statement.executeUpdate();
+			} catch(SQLException e) {
+				System.out.println("Account balance update failed");
+				throw e;
+			}
+			
+		}catch(SQLException e) {
+			System.out.println("Statement creation failed.");
+			throw e;
+		}
 	}
 	
-	public void withdraw(long id, double amount) {
+	public void withdrawlTransaction(long id, double amount) {
+		try(Connection conn = getConnection();){
+			this.withdraw(conn, id, amount);
+			this.logTransaction(conn, new Transaction(0, id, TransactionType.DEPOSIT, amount, id + "WX", LocalDateTime.now()));
+		} catch (SQLException e) {
+			System.out.println("Connection failed.");
+			e.printStackTrace();
+		}
+	}
+	
+	public void transferTransaction(long id1, long id2, double amount) {
+		try(Connection conn = getConnection()){
+			conn.setAutoCommit(false);
+			try{
+				this.withdraw(conn, id1, amount);
+				this.deposit(conn, id2, amount);
+				this.logTransaction(conn, new Transaction(0, id1, TransactionType.TRANSFER, amount, id1 + "T" + id2, LocalDateTime.now()));
+			} catch(SQLException e) {
+				conn.rollback();
+				throw e;
+			}
+			conn.commit();
+		} catch (SQLException e) {
+			System.out.println("Connection failed.");
+			e.printStackTrace();
+		}
+	}
+	
+	private Transaction mapTransactionRow(ResultSet result) throws SQLException{
+		Transaction transaction = new Transaction();
+		transaction.setTransactionId(result.getInt("TransactionId"));
+		transaction.setTransactionDate(result.getObject("TransactionDate", LocalDateTime.class));
+		transaction.setAccountNumber(result.getLong("AccountNumber"));
+		transaction.setAmount(result.getDouble("Amount"));
+		transaction.setTransactionType(TransactionType.valueOf(result.getString("TransactionType")));
+		transaction.setTransactionRef(result.getString("TransactionReference"));
 		
+		return transaction;
+	}
+	
+	public List<Transaction> getAccountTransactions(long id){
+		String sql = "SELECT * FROM bank_transaction WHERE AccountNumber = ? OR TransactionReference REGEXP ?";
+		
+		List<Transaction> transactions = new ArrayList<>();
+		
+		try(Connection conn = getConnection();
+				PreparedStatement statement = conn.prepareStatement(sql);){
+			
+			statement.setLong(1, id);
+			statement.setString(2, "^[0-9]+T" + id + "$");
+			ResultSet result = statement.executeQuery();
+			
+			while(result.next()) {
+				transactions.add(mapTransactionRow(result));
+			}
+			return transactions;
+		} catch (SQLException e) {
+			System.out.println("Connection failed.");
+			e.printStackTrace();
+		}
+		return null;
 	}
 	
 	public static void main(String[] args) {

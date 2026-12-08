@@ -15,6 +15,19 @@ public class Transaction {
 	private String transactionRef;
 	private LocalDateTime transactionDateTime;
 	
+	
+	
+	@Override
+	public String toString() {
+		return "Transaction [transactionID=" + transactionID + ", accountNumber=" + accountNumber + ", transactionType="
+				+ transactionType + ", amount=" + amount + ", transactionRef=" + transactionRef
+				+ ", transactionDateTime=" + transactionDateTime + "]";
+	}
+
+	public void setTransactionId(int transactionID) {
+		this.transactionID = transactionID;
+	}
+	
 	public int getTransactionId() {
 		return transactionID;
 	}
@@ -23,7 +36,7 @@ public class Transaction {
 		return accountNumber;
 	}
 
-	public void setAccountNumber(int accountNumber) {
+	public void setAccountNumber(long accountNumber) {
 		this.accountNumber = accountNumber;
 	}
 
@@ -73,6 +86,10 @@ public class Transaction {
 
 	public void setTransactionDate(LocalDateTime transactionDateTime) {
 		this.transactionDateTime = transactionDateTime;
+	}
+	
+	public Transaction() {
+		
 	}
 	
 	public Transaction(int transactionID, long accountNumber, TransactionType transactionType, double amount, String transactionRef, LocalDateTime transactionDateTime){

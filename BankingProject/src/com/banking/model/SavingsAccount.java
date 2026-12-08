@@ -6,7 +6,7 @@ import java.util.UUID;
 
 public class SavingsAccount extends Account{
 	
-	private static final double minimumBalance = 100.0;
+	public static final double minimumBalance = 100.0;
 
 	public void setInterestRate(double interestRate) {
 		this.interestRate = interestRate;

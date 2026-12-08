@@ -1,6 +1,10 @@
 package com.banking.utility;
+import java.util.InputMismatchException;
 import java.util.Scanner;
+
+import com.banking.database.DatabaseConnection;
 import com.banking.model.AccountType;
+import com.banking.model.SavingsAccount;
 
 public class InputUtility {
 	public static String getValidPhoneNumber(Scanner sc) {
@@ -35,11 +39,33 @@ public class InputUtility {
 		}
 	}
 	
-	public static double getValidNumber(Scanner sc) {
+	public static double getValidPositiveNumber(Scanner sc) {
 	    while (true) {
 	        String balance = sc.nextLine().trim();
 
 	        if (balance.matches("^\\d{1,12}(\\.\\d{1,2})?$")) {
+	            String digitsOnly = balance.replace(".", "");
+
+	            if (digitsOnly.length() <= 12) {
+	                try {
+	                    return Double.parseDouble(balance);
+	                } catch (NumberFormatException e) {
+	                    // Continue to the validation prompt.
+	                }
+	            }
+	        }
+
+	        System.out.println(
+	            "Invalid number. Enter up to 12 digits total with no more than 2 decimal places."
+	        );
+	    }
+	}
+	
+	public static double getValidNumber(Scanner sc) {
+	    while (true) {
+	        String balance = sc.nextLine().trim();
+
+	        if (balance.matches("^-?\\d{1,12}(\\.\\d{1,2})?$")) {
 	            String digitsOnly = balance.replace(".", "");
 
 	            if (digitsOnly.length() <= 12) {
@@ -64,7 +90,7 @@ public class InputUtility {
 			if(balance >= 100.0) {
 				return balance;
 			}
-			System.out.println("The balance of a Savings account is 100.00. Please enter a valid initial balance.");
+			System.out.println("The minimum balance of a Savings account is 100.00. Please enter a valid initial balance.");
 		}
 	}
 	
@@ -83,5 +109,90 @@ public class InputUtility {
 		}
 	}
 	
+	public static long getValidAccountNumber(Scanner sc, DatabaseConnection dbc) {
+		long accountToDeposit;
+		while(true) {
+			while(true) {
+				try {
+					System.out.println("Enter account number:");
+					accountToDeposit = sc.nextInt();
+					sc.nextLine();
+					break;
+				} catch(InputMismatchException e) {
+					System.out.println("Please input a valid integer for account number.");
+					sc.nextLine();
+				}
+			}
+			
+			if((accountToDeposit < 0) || dbc.checkAccountExists(accountToDeposit)) {
+				return accountToDeposit;
+			}
+			System.out.println("Account could not be fetched. Try again, or enter -1 as an ID to exit.");
+		}
+	}
 	
+	public static boolean checkValidDepositValue(DatabaseConnection dbc, long accountToDeposit, double toDeposit) {
+		return toDeposit + dbc.getAccountBalance(accountToDeposit) < 9999999999.99;
+	}
+	
+	public static double getValidDeposit(Scanner sc, DatabaseConnection dbc, long accountToDeposit) {
+		double toDeposit;
+		while(true) {				
+			System.out.println("Enter a non-negative amount to deposit, or a negative amount to quit.");
+		
+			toDeposit = InputUtility.getValidNumber(sc);
+			if(toDeposit < 0 || checkValidDepositValue(dbc, accountToDeposit, toDeposit)) {
+				break;
+			}
+			else {
+				System.out.println("Added value would cause account to exceed maximum allowed balance.");
+			}
+		}
+		return toDeposit;
+	}
+	
+	public static boolean checkValidWithdrawlValue(DatabaseConnection dbc, long accountToWithdraw, double toWithdraw) {
+		double minValue = 0.0;
+		if(dbc.getAccountType(accountToWithdraw) == AccountType.CURRENT) {
+			minValue = SavingsAccount.minimumBalance;
+		}
+		return dbc.getAccountBalance(accountToWithdraw) - toWithdraw >= minValue;
+	}
+	
+	public static double getValidWithdrawl(Scanner sc, DatabaseConnection dbc, long accountToWithdraw) {
+		double toWithdraw;
+		while(true) {				
+			System.out.println("Enter a non-negative amount to withdraw from account " + accountToWithdraw +", or a negative amount to quit.");
+		
+			toWithdraw = InputUtility.getValidNumber(sc);
+			
+			if(toWithdraw < 0 || checkValidWithdrawlValue(dbc, accountToWithdraw, toWithdraw)) {
+				return toWithdraw;
+			}
+			System.out.println("Deposit would cause account to go below minimum allowed balance.");
+		}
+	}
+	
+	public static double getValidTransfer(Scanner sc, DatabaseConnection dbc, long accountFrom, long accountTo) {
+		double toTransfer;
+		
+		while(true) {
+			System.out.println("Enter a non-negative amount to transfer, or a negative amount to quit.");
+			toTransfer = InputUtility.getValidNumber(sc);
+			
+			if(toTransfer < 0) {
+				return toTransfer;
+			}
+			if(!checkValidWithdrawlValue(dbc, accountFrom, toTransfer)) {
+				System.out.println("Withdrawl would cause account " + accountFrom + " to go below minimum allowed balance.");
+				continue;
+			}
+			if(!checkValidDepositValue(dbc, accountTo, toTransfer)) {
+				System.out.println("Deposit would cause account " + accountTo + " to go above maximum allowed balance.");
+				continue;
+			}
+			return toTransfer;
+		}
+	}
+
 }

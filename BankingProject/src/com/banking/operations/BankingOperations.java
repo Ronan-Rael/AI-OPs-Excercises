@@ -1,4 +1,5 @@
 package com.banking.operations;
+import java.util.List;
 import java.util.UUID;
 
 import com.banking.BankOperations;
@@ -11,55 +12,67 @@ import com.banking.model.*;
 
 public class BankingOperations implements BankOperations{
 	
-	DatabaseConnection db;
+	DatabaseConnection dbc;
 	
 	public BankingOperations(){
+		dbc = new DatabaseConnection();
 	}
 	
 	@Override
-	public void createCustomer(int id, String name, String email, String phoneNumber) {
-		// TODO Auto-generated method stub
-		db.createCustomer(new CustomerDTO(id, name, email, phoneNumber));
+	public void createCustomer(CustomerDTO customer) {
+		dbc.createCustomer(customer);
 	}
 
 	@Override
-	public void createAccount() throws InvalidCustomerException {
-		// TODO Auto-generated method stub
+	public void createAccount(Account account) {
+		dbc.createAccount(account);
+	}
+
+	@Override
+	public void viewCustomerDetails() {
+		List<CustomerDTO> customers = dbc.getAllCustomers();
+		for(CustomerDTO c : customers) {
+			System.out.println(c);
+			List<Account> accountsOfC = dbc.getCustomerAccounts(c.getID());
+			for(Account a : accountsOfC) {
+				System.out.println("\t" + a);
+			}
+		}
+	}
+
+	@Override
+	public void depositMoney(long accountToDeposit, double toDeposit) {
+		dbc.depositTransaction(accountToDeposit, toDeposit);
 		
 	}
 
 	@Override
-	public void viewCustomerDetails(int id) throws InvalidCustomerException {
-		// TODO Auto-generated method stub
-	}
-
-	@Override
-	public void depositMoney() throws InvalidAccountException {
-		// TODO Auto-generated method stub
+	public void withdrawMoney(long accountToWithdraw, double toWithdraw) {
+		dbc.withdrawlTransaction(accountToWithdraw, toWithdraw);
 		
 	}
 
 	@Override
-	public void withdrawMoney() throws InsufficientBalanceException {
-		// TODO Auto-generated method stub
+	public void checkAccountBalance(long accountToCheck) {
+		double accountBalance = dbc.getAccountBalance(accountToCheck);
+		System.out.println("Account Balance: " + accountBalance);
+	}
+
+	@Override
+	public void transferMoney(long accountNumber1, long accountNumber2, double toTransfer) {
+		dbc.transferTransaction(accountNumber1, accountNumber2, toTransfer);
 		
 	}
 
 	@Override
-	public void checkAccountBalance() throws InvalidAccountException {
-		// TODO Auto-generated method stub
+	public void viewTransactionHistory(long accountToView) {
+		List<Transaction> transactions = dbc.getAccountTransactions(accountToView);
+		if(transactions.size() == 0) {
+			System.out.println("Account " + accountToView + " has no transactions...");
+		}
 		
-	}
-
-	@Override
-	public void transferMoney() throws InsufficientBalanceException {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void viewTransactionHistory() throws InvalidAccountException {
-		// TODO Auto-generated method stub
+		transactions.stream()
+					.forEach(System.out::println);
 		
 	}
 	

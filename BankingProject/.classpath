@@ -14,5 +14,9 @@
 			<attribute name="optional" value="true"/>
 		</attributes>
 	</classpathentry>
+	<classpathentry kind="lib" path="lib/byte-buddy-1.18.17.jar"/>
+	<classpathentry kind="lib" path="lib/byte-buddy-agent-1.18.17.jar"/>
+	<classpathentry kind="lib" path="lib/mockito-core-5.25.0.jar"/>
+	<classpathentry kind="lib" path="lib/mockito-junit-jupiter-5.25.0.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

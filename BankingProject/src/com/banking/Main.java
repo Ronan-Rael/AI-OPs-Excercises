@@ -5,6 +5,7 @@ import java.util.Scanner;
 import java.time.LocalDate;
 
 import com.banking.model.*;
+import com.banking.operations.BankingOperations;
 import com.banking.database.*;
 import com.banking.utility.*;
 
@@ -12,6 +13,7 @@ public class Main {
 
 	public static void main(String[] args) {
 		DatabaseConnection dbc = new DatabaseConnection();
+		BankingOperations bops = new BankingOperations();
 		
 		Scanner sc = new Scanner(System.in);
 		while(true) {
@@ -42,8 +44,7 @@ public class Main {
 
 				String number = InputUtility.getValidPhoneNumber(sc);
 				
-				CustomerDTO newCust = new CustomerDTO(0, name, email, number);
-				dbc.createCustomer(newCust);
+				bops.createCustomer(new CustomerDTO(0, name, email, number));
 				
 				
 				System.out.println("Press enter to continue to the main menu.");
@@ -51,28 +52,7 @@ public class Main {
 				break;
 			case 2:
 				System.out.println("Creating bank account.");
-				int customerId;
-				
-				// Get a valid customerId, checking if its in the database.
-				// Keeping this in main so the exit interaction can occur in the case of a database error
-				while(true) {
-					while(true) {
-						try {
-							System.out.println("Enter customer ID:");
-							customerId = sc.nextInt();
-							sc.nextLine();
-							break;
-						} catch(InputMismatchException e) {
-							System.out.println("Please input a valid integer for customer ID.");
-							sc.nextLine();
-						}
-					}
-					
-					if((customerId < 0) || dbc.checkCustomerExists(customerId)) {
-						break;
-					}
-					System.out.println("Customer could not be fetched. Try again, or enter -1 as an ID to exit.");
-				}
+				int customerId = InputUtility.getValidCustomerId(sc, dbc);
 				if(customerId < 0) {
 					break;
 				}
@@ -92,14 +72,14 @@ public class Main {
 					interest = InputUtility.getValidPositiveNumber(sc);
 										
 					newAccount = new SavingsAccount(0, customerId, starterBalance, LocalDate.now(), interest);
-					dbc.createAccount(newAccount);
+					bops.createAccount(newAccount);
 					break;
 				case CURRENT:
 					System.out.println("Enter starting balance: ");
 					starterBalance = InputUtility.getValidPositiveNumber(sc);
 					
 					newAccount = new CurrentAccount(0, customerId, starterBalance, LocalDate.now());
-					dbc.createAccount(newAccount);
+					bops.createAccount(newAccount);
 					break;
 				default:
 					System.out.println("Something bizarre occurred!");
@@ -112,14 +92,7 @@ public class Main {
 				break;
 			case 3:
 				System.out.println("Viewing customer details.");
-				List<CustomerDTO> customers = dbc.getAllCustomers();
-				for(CustomerDTO c : customers) {
-					System.out.println(c);
-					List<Account> accountsOfC = dbc.getCustomerAccounts(c.getID());
-					for(Account a : accountsOfC) {
-						System.out.println("\t" + a);
-					}
-				}
+				bops.viewCustomerDetails();
 				
 				System.out.println("Press enter to continue to the main menu.");
 				sc.nextLine();
@@ -140,7 +113,7 @@ public class Main {
 					break;
 				}
 				
-				dbc.depositTransaction(accountToDeposit, toDeposit);
+				bops.depositMoney(accountToDeposit, toDeposit);
 				
 				System.out.println("Press enter to continue to the main menu.");
 				sc.nextLine();
@@ -158,7 +131,7 @@ public class Main {
 				if(toWithdraw < 0) {
 					break;
 				}
-				dbc.withdrawlTransaction(accountToWithdraw, toWithdraw);
+				bops.withdrawMoney(accountToWithdraw, toWithdraw);
 				
 				System.out.println("Press enter to continue to the main menu.");
 				sc.nextLine();
@@ -169,8 +142,7 @@ public class Main {
 				if(accountNumber < 0) {
 					break;
 				}
-				double accountBalance = dbc.getAccountBalance(accountNumber);
-				System.out.println("Account Balance: " + accountBalance);
+				bops.checkAccountBalance(accountNumber);
 				
 				System.out.println("Press enter to continue to the main menu.");
 				sc.nextLine();
@@ -193,7 +165,7 @@ public class Main {
 					break;
 				}
 				
-				dbc.transferTransaction(accountNumber1, accountNumber2, toTransfer);
+				bops.transferMoney(accountNumber1, accountNumber2, toTransfer);
 				
 				System.out.println("Press enter to continue to the main menu.");
 				sc.nextLine();
@@ -202,13 +174,8 @@ public class Main {
 				System.out.println("Viewing transaction history.");
 				
 				long accountToView = InputUtility.getValidAccountNumber(sc, dbc);
-				List<Transaction> transactions = dbc.getAccountTransactions(accountToView);
-				if(transactions.size() == 0) {
-					System.out.println("Account " + accountToView + " has no transactions...");
-				}
 				
-				transactions.stream()
-							.forEach(System.out::println);
+				bops.viewTransactionHistory(accountToView);
 				
 				System.out.println("Press enter to continue to the main menu.");
 				sc.nextLine();

@@ -26,6 +26,28 @@ public class InputUtility {
 		
 	}
 	
+	public static int getValidCustomerId(Scanner sc, DatabaseConnection dbc) {
+		int customerId;
+		while(true) {
+			while(true) {
+				try {
+					System.out.println("Enter customer ID:");
+					customerId = sc.nextInt();
+					sc.nextLine();
+					break;
+				} catch(InputMismatchException e) {
+					System.out.println("Please input a valid integer for customer ID.");
+					sc.nextLine();
+				}
+			}
+			
+			if((customerId < 0) || dbc.checkCustomerExists(customerId)) {
+				return customerId;
+			}
+			System.out.println("Customer could not be fetched. Try again, or enter -1 as an ID to exit.");
+		}
+	}
+	
 	public static String getValidEmail(Scanner sc) {
 		String email;
 		while (true) {

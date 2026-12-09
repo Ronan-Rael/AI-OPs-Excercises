@@ -51,7 +51,7 @@ public class DatabaseConnection {
 		return null;
 	}
 	
-	private Customer mapCustomerRow(ResultSet result) throws SQLException{
+	public Customer mapCustomerRow(ResultSet result) throws SQLException{
 		Customer customer = new Customer();
 		customer.setID(result.getInt("CustomerId"));
 		customer.setEmail(result.getString("Email"));
@@ -352,7 +352,7 @@ public class DatabaseConnection {
 		}
 	}
 	
-	private Transaction mapTransactionRow(ResultSet result) throws SQLException{
+	public Transaction mapTransactionRow(ResultSet result) throws SQLException{
 		Transaction transaction = new Transaction();
 		transaction.setTransactionId(result.getInt("TransactionId"));
 		transaction.setTransactionDate(result.getObject("TransactionDate", LocalDateTime.class));

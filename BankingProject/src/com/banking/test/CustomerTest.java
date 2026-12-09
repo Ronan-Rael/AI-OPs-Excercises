@@ -1,24 +1,12 @@
 package com.banking.test;
 
-import java.util.UUID;
-
-import com.banking.exception.InvalidCustomerException;
 import com.banking.model.Customer;
-import com.banking.operations.BankingOperations;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class CustomerTest {
-	
-	static BankingOperations bankOps;
-	
-	@BeforeAll
-	static void setupDatabase() {
-		bankOps = new BankingOperations();
-	}
 
 	// Test Customer equality
 	@Test
@@ -32,18 +20,5 @@ class CustomerTest {
 		
 		assertNotEquals(c2, c3);
 	}
-	
-	// Test Invalid Customer
-	@Test
-	void invalid() {
-		try {
-			bankOps.viewCustomerDetails(0);
-			fail("No exception.");
-		} catch (InvalidCustomerException e) {
-			System.out.println("Proper Exception");
-		}
-	}
-	
-	// Test Customer entry
-	
+
 }

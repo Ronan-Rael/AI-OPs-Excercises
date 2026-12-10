@@ -27,8 +27,30 @@
             newDiv.style.background = "pink";
             let newContent = document.createTextNode(inputEl.value);
             newDiv.id = "taskItem";
-            newDiv.appendChild(newContent);
+
+            // Checkbox to mark complete
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.addEventListener("change", () => {
+                label.style.textDecoration = checkbox.checked ? "line-through" : "none";
+                newDiv.style.opacity = checkbox.checked ? "0.6" : "1";
+            });
+
+            // Task text
+            const label = document.createElement("span");
+            label.textContent = inputEl.value;
+
+            // Delete button
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.addEventListener("click", () => newDiv.remove());
+
+            newDiv.append(checkbox, label, deleteBtn);
             outputEl.appendChild(newDiv);
+
+            // Clear the input for the next task
+            formEl.reset();
         });
     </script>
 </html>

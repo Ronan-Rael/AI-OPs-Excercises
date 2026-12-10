@@ -1,6 +1,13 @@
 WEEK 5:
 
 Day 1:
-- Java Stdin and Stdout 1
+- HackerRank: Java Stdin and Stdout 1
 
 Day 2:
+- HackerRank: Java if-else
+
+Day 3:
+- HackerRank: Java Stdin and Stdout II
+
+Day 4:
+- HackerRank: Java Output Formatting

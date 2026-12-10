@@ -1,6 +1,7 @@
 package com.banking.database;
 
 import java.util.UUID;
+import java.util.logging.Logger;
 
 import com.banking.exception.InvalidAccountException;
 import com.banking.exception.InvalidCustomerException;
@@ -26,6 +27,8 @@ import org.mapstruct.factory.Mappers;
 import com.banking.utility.CustomerMapper;
 
 public class DatabaseConnection {
+	
+	private static final Logger logger = Logger.getLogger(DatabaseConnection.class.getName());
 	
 	CustomerMapper mapper = Mappers.getMapper(CustomerMapper.class);
 	
@@ -77,6 +80,7 @@ public class DatabaseConnection {
 						if(generatedKeys.next()) {
 							long newId = generatedKeys.getLong(1);
 							System.out.println("New customer account created.\n\t" + newCustomer.getName() + ", ID: " + newId);
+							logger.info("New customer account created.\n\t" + newCustomer.getName() + ", ID: " + newId);
 						}
 					} catch(Exception e) {
 						e.printStackTrace();
@@ -84,11 +88,13 @@ public class DatabaseConnection {
 				}
 			} catch(SQLException e) {
 				System.out.println("New customer add failed.");
+				logger.info("New customer add failed.\n" + e);
 				e.printStackTrace();
 			}
 			
 		} catch (SQLException e) {
 			System.out.println("Connection failed.");
+			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
 	}
@@ -106,9 +112,11 @@ public class DatabaseConnection {
 				Customer c = mapCustomerRow(result);
 				customers.add(mapper.toDto( c ));
 			}
+			logger.info("Successfully retreived all customers.");
 			return customers;
 		} catch (SQLException e) {
 			System.out.println("Connection failed.");
+			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
 		return null;
@@ -124,14 +132,17 @@ public class DatabaseConnection {
 			
 						
 			try (ResultSet result = statement.executeQuery();){
+				logger.info("Successfully checked if customer " + id + " exists.");
 				return result.next();
 			} catch(Exception e) {
-				System.out.println("Customer exisiting check failed.");
+				System.out.println("Customer exisiting check error.");
+				logger.info("Customer existing check error.");
 				e.printStackTrace();
 			}
 			
 		}catch(SQLException e) {
 			System.out.println("Connection failed.");
+			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
 		return false;
@@ -156,15 +167,18 @@ public class DatabaseConnection {
 						if(generatedKeys.next()) {
 							long newId = generatedKeys.getLong(1);
 							System.out.println("New account created.\n\tCustomer ID: " + newAccount.getCustomerId() + ", ID: " + newId);
+							logger.info("New account created.\n\tCustomer ID: " + newAccount.getCustomerId() + ", ID: " + newId);
 						}
 					}
 				}
 			} catch(SQLException e) {
 				System.out.println("New account add failed.");
+				logger.info("New account add failed.");
 				e.printStackTrace();
 			}
 		} catch (SQLException e) {
 			System.out.println("Connection failed.");
+			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
 	}
@@ -179,14 +193,17 @@ public class DatabaseConnection {
 			
 						
 			try (ResultSet result = statement.executeQuery();){
+				logger.info("Successful check of if account " + id + " exists.");
 				return result.next();
 			} catch(Exception e) {
-				System.out.println("Account exisiting check failed.");
+				System.out.println("Account exisiting check error.");
+				logger.info("Account exisiting check error.");
 				e.printStackTrace();
 			}
 			
 		}catch(SQLException e) {
 			System.out.println("Connection failed.");
+			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
 		return false;
@@ -202,15 +219,18 @@ public class DatabaseConnection {
 			
 			try (ResultSet result = statement.executeQuery();){
 				if(result.next()) {
+					logger.info("Successful retreival of type of account " + id);
 					return AccountType.valueOf(result.getString("AccountType"));
 				}
 			} catch(Exception e) {
 				System.out.println("Account exisiting check failed.");
+				logger.info("Account exisiting check failed.");
 				e.printStackTrace();
 			}
 			
 		} catch (SQLException e) {
 			System.out.println("Connection failed.");
+			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
 		return null;
@@ -226,15 +246,18 @@ public class DatabaseConnection {
 			
 			try (ResultSet result = statement.executeQuery();){
 				if(result.next()) {
+					logger.info("Successful retreival of balance of account " + id);
 					return result.getDouble("Balance");
 				}
 			} catch(Exception e) {
 				System.out.println("Account exisiting check failed.");
+				logger.info("Account exisiting check failed.");
 				e.printStackTrace();
 			}
 			
 		} catch (SQLException e) {
 			System.out.println("Connection failed.");
+			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
 		return 0.0;
@@ -258,16 +281,19 @@ public class DatabaseConnection {
 						if(generatedKeys.next()) {
 							long newId = generatedKeys.getLong(1);
 							System.out.println("New transaction logged at " + transaction.getTransactionDate() + ".\n\t" + transaction.getTransactionRef() + ", ID: " + newId);
+							logger.info("New transaction logged at " + transaction.getTransactionDate() + ".\n\t" + transaction.getTransactionRef() + ", ID: " + newId);
 						}
 					}
 				}
 			} catch(SQLException e) {
 				System.out.println("New transaction log failed.");
+				logger.info("New transaction log failed.");
 				e.printStackTrace();
 			}
 			
 		} catch (SQLException e) {
 			System.out.println("Connection failed.");
+			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
 	}
@@ -282,13 +308,16 @@ public class DatabaseConnection {
 						
 			try{
 				statement.executeUpdate();
+				logger.info("Successful deposit of " + amount + " to account " + id);
 			} catch(SQLException e) {
-				System.out.println("Account balance update failed");
+				System.out.println("Account balance update failed for account " + id);
+				logger.info("Account balance update failed for account" + id);
 				throw e;
 			}
 			
 		}catch(SQLException e) {
 			System.out.println("Statement creation failed.");
+			logger.info("Statement creation failed.\n" + e);
 			throw e;
 		}
 	}
@@ -299,6 +328,7 @@ public class DatabaseConnection {
 			this.logTransaction(conn, new Transaction(0, id, TransactionType.DEPOSIT, amount, id + "DX", LocalDateTime.now()));
 		} catch (SQLException e) {
 			System.out.println("Connection failed.");
+			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
 	}
@@ -313,13 +343,16 @@ public class DatabaseConnection {
 						
 			try{
 				statement.executeUpdate();
+				logger.info("Successful withdrawl of " + amount + " from account " + id);
 			} catch(SQLException e) {
-				System.out.println("Account balance update failed");
+				System.out.println("Account balance update failed for account " + id);
+				logger.info("Account balance update failed for account" + id);
 				throw e;
 			}
 			
 		}catch(SQLException e) {
 			System.out.println("Statement creation failed.");
+			logger.info("Statement creation failed.\n" + e);
 			throw e;
 		}
 	}
@@ -330,6 +363,7 @@ public class DatabaseConnection {
 			this.logTransaction(conn, new Transaction(0, id, TransactionType.DEPOSIT, amount, id + "WX", LocalDateTime.now()));
 		} catch (SQLException e) {
 			System.out.println("Connection failed.");
+			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
 	}
@@ -346,8 +380,10 @@ public class DatabaseConnection {
 				throw e;
 			}
 			conn.commit();
+			logger.info("Successful transfer: " + id1 + " -> " + amount + " -> " + id2);
 		} catch (SQLException e) {
 			System.out.println("Connection failed.");
+			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
 	}
@@ -379,9 +415,11 @@ public class DatabaseConnection {
 			while(result.next()) {
 				transactions.add(mapTransactionRow(result));
 			}
+			logger.info("Successfully retreived transactions for account " + id);
 			return transactions;
 		} catch (SQLException e) {
 			System.out.println("Connection failed.");
+			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
 		return null;
@@ -421,17 +459,21 @@ public class DatabaseConnection {
 			while(result.next()) {
 				try{
 					accounts.add(mapAccountRow(result));
+					logger.info("Successfully retreived accounts for customer " + id);
 				} catch(InvalidAccountException e) {
 					System.out.println("An account associated with customer " + id + " lacks a valid type!");
+					logger.info("An account associated with customer " + id + " lacks a valid type!");
 					e.printStackTrace();
 				} catch (SQLException e) {
 					System.out.println("An account associated with customer " + id + " lacks a valid structure!");
+					logger.info("An account associated with customer " + id + " lacks a valid structure!");
 					e.printStackTrace();
 				}
 			}
 			return accounts;
 		} catch (SQLException e) {
 			System.out.println("Connection failed.");
+			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
 		return null;

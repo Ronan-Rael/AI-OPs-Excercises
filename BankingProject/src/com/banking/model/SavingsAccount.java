@@ -27,6 +27,19 @@ public class SavingsAccount extends Account{
 		return "Savings Account [accountNumber=" + accountNumber + ", customerID=" + customerID + ", accountType=" + accountType
 				+ ", accountBalance=" + accountBalance + ", dateCreated=" + dateCreated + ", interestRate = " + interestRate + "]";
 	}
+	
+	public String toStringTable() {
+	    return String.format(
+	        "| %-16d | %-12d | %-15s | %16.2f | %-12s | %13.2f |",
+	        accountNumber,
+	        customerID,
+	        accountType,
+	        accountBalance,
+	        dateCreated,
+	        interestRate
+	    );
+	}
+
 
 	public static void main(String[] args) {
 		Account sa = new SavingsAccount(101, 0 , 200, LocalDate.now(), 2);

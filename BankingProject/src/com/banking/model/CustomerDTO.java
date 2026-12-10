@@ -47,6 +47,16 @@ public class CustomerDTO {
 		return "CustomerDTO [id=" + id + ", name=" + name + ", email=" + email + ", phoneNumber=" + phoneNumber + "]";
 	}
 	
+	public String toStringTable() {
+	    return String.format(
+	        "| %12d | %-25s | %-30s | %-15s |",
+	        id,
+	        name,
+	        email,
+	        phoneNumber
+	    );
+	}
+	
 	@Override
 	public int hashCode() {
 		return Objects.hash(id);

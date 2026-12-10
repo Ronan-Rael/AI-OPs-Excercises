@@ -16,12 +16,36 @@ public class Transaction {
 	private LocalDateTime transactionDateTime;
 	
 	
-	
 	@Override
 	public String toString() {
-		return "Transaction [transactionID=" + transactionID + ", accountNumber=" + accountNumber + ", transactionType="
-				+ transactionType + ", amount=" + amount + ", transactionRef=" + transactionRef
-				+ ", transactionDateTime=" + transactionDateTime + "]";
+	    return String.format(
+	        "+------------------+-------------------------------+%n"
+	      + "| Transaction ID   | %-29d |%n"
+	      + "| Account Number   | %-29d |%n"
+	      + "| Transaction Type| %-29s |%n"
+	      + "| Amount           | %-29.2f |%n"
+	      + "| Transaction Ref  | %-29s |%n"
+	      + "| Date/Time        | %-29s |%n"
+	      + "+------------------+-------------------------------+",
+	        transactionID,
+	        accountNumber,
+	        transactionType,
+	        amount,
+	        transactionRef,
+	        transactionDateTime
+	    );
+	}
+	
+	public String toStringTable() {
+		return String.format(
+		        "| %14d | %15d | %-15s | %12.2f | %-25s | %-19s |",
+		        transactionID,
+		        accountNumber,
+		        transactionType,
+		        amount,
+		        transactionRef,
+		        transactionDateTime
+		    );
 	}
 
 	public void setTransactionId(int transactionID) {

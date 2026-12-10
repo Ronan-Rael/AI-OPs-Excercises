@@ -30,13 +30,28 @@ public class BankingOperations implements BankOperations{
 
 	@Override
 	public void viewCustomerDetails() {
+		String header = String.format(
+			    "| %12s | %-25s | %-30s | %-15s | %-12s |",
+			    "ID",
+			    "Name",
+			    "Email",
+			    "PhoneNumber",
+			    "Transactions"
+			);
+		String footer =
+			    "|--------------|---------------------------|--------------------------------|-----------------|---------------|";
+
+		
+
 		List<CustomerDTO> customers = dbc.getAllCustomers();
+		System.out.println(header);
 		for(CustomerDTO c : customers) {
-			System.out.println(c);
+			System.out.println(c.toStringTable());
 			List<Account> accountsOfC = dbc.getCustomerAccounts(c.getID());
 			for(Account a : accountsOfC) {
-				System.out.println("\t" + a);
+				System.out.println("|" + " ".repeat(93) + "| " + a.getAccountNumber());
 			}
+			System.out.println(footer);
 		}
 	}
 
@@ -70,9 +85,19 @@ public class BankingOperations implements BankOperations{
 		if(transactions.size() == 0) {
 			System.out.println("Account " + accountToView + " has no transactions...");
 		}
-		
+		System.out.println("Transactions for account " + accountToView + ": ");
+		String header =
+			    "| TransactionID  | AccountNumber   | TransactionType | Amount       | TransactionRef            | Date/Time           |\n"
+			  + "|----------------|-----------------|-----------------|--------------|---------------------------|---------------------|";
+		String footer =
+			    "|------------------|--------------|-----------------|------------------|--------------|---------------|------------|";
+		System.out.println(header);
 		transactions.stream()
-					.forEach(System.out::println);
+		.forEach(t -> System.out.println(t.toStringTable()));
+
+		
+		System.out.println(footer);
+		
 		
 	}
 	

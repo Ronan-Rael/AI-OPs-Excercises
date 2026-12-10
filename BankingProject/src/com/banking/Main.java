@@ -2,6 +2,8 @@ package com.banking;
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
+import java.util.logging.*;
+import java.io.IOException;
 import java.time.LocalDate;
 
 import com.banking.model.*;
@@ -9,9 +11,24 @@ import com.banking.operations.BankingOperations;
 import com.banking.database.*;
 import com.banking.utility.*;
 
-public class Main {
+public class Main{
 
-	public static void main(String[] args) {
+	public static void main(String[] args){
+		LogManager.getLogManager().reset();
+		Logger rootLogger = Logger.getLogger("");
+		rootLogger.setLevel(Level.INFO);
+		
+		try {
+			
+			FileHandler fileHandler = new FileHandler("bank.log", true);
+			fileHandler.setFormatter(new SimpleFormatter());
+			rootLogger.addHandler(fileHandler);
+			rootLogger.info("Main program started.");
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			System.out.println("Logging file could not be created, printing logs to console.");
+		}
+		
 		DatabaseConnection dbc = new DatabaseConnection();
 		BankingOperations bops = new BankingOperations();
 		
@@ -182,6 +199,7 @@ public class Main {
 				break;
 			case 9:
 				System.out.println("Exiting");
+				rootLogger.info("Main program ended.");
 				sc.close();
 				System.exit(0);
 				return;

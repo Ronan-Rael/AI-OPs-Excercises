@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+    <link rel="stylesheet" href="todoApp.css">
+    <h1>ToDo:</h1>
+
+    <div id="taskDisplay">
+
+    </div>
+    <form action="/submit" method="post" id="myForm">
+        <fieldset>
+            <label for="taskName">Task:</label>
+            <input type="text" id="taskName" name="taskName" maxlength="20" required><br>
+
+            <button type="submit" id="register">Register Task</button>
+        </fieldset>
+    </form>
+
+    <script>
+        outputEl = document.getElementById("taskDisplay");
+        inputEl = document.getElementById("taskName");
+        formEl = document.getElementById("myForm");
+        formEl.addEventListener("submit", (event)=>{
+            // Stop the browser from reloading, navigating away.
+            event.preventDefault();
+
+            let newDiv = document.createElement("div");
+            newDiv.style.background = "pink";
+            let newContent = document.createTextNode(inputEl.value);
+            newDiv.id = "taskItem";
+            newDiv.appendChild(newContent);
+            outputEl.appendChild(newDiv);
+        });
+    </script>
+</html>

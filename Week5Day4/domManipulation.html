@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang = "en">
+<head>
+
+</head>
+
+<body>
+
+    <div id="main">
+
+        <h1 id="title">Hello World!</h1>
+
+        <p id="hint">This is a simple paragraph.</p>
+        
+    </div>
+    <button type="button" onclick="insertElement()">Insert</button>
+    <button type="button" onclick="getElement()">Get</button>
+    <button type="button" onclick="setElement()">Set</button>
+    <button type="button" onclick="removeElement()">Remove</button>
+
+    <script>
+        function insertElement(){
+            let newDiv = document.createElement("div");
+            let newContent = document.createTextNode("Hello");
+            newDiv.id = "W";
+            newDiv.appendChild(newContent);
+
+            // Getting main div
+            let currDiv = document.getElementById("main");
+            //document.body.appendChild(newDiv, currDiv);
+            currDiv.appendChild(newDiv);
+        }
+        
+        function getElement(){
+            let mainDiv = document.getElementById("main");
+            let content = mainDiv.innerHTML;
+            let text = mainDiv.textContent;
+
+            console.log(content);
+            console.log(text);
+
+            alert(content);
+            alert(text);
+        }
+
+        function setElement(){
+
+            let mainDiv = document.getElementById("main");
+
+            mainDiv.insertAdjacentHTML("afterend", "<p>Fine, thank you.</p>");
+        }
+
+        function removeElement(){
+            let mainDiv = document.getElementById("main");
+            //mainDiv.remove();
+            let childDiv = document.getElementById("W");
+            mainDiv.removeChild(childDiv);
+        }
+
+    </script>
+</body>
+</html>

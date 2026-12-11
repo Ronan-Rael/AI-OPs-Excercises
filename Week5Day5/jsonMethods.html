@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    jsonMethods
+</head>
+
+<body>
+
+ 
+
+    <h2>Login Form</h2>
+
+ 
+
+    Username:
+
+    <input type="text" id="username">
+
+    <br><br>
+
+ 
+
+    Password:
+
+    <input type="password" id="password">
+
+    <br><br>
+
+ 
+
+    <button onclick="login()">Login</button>
+
+ 
+
+    <h3 id="result"></h3>
+
+    <script>
+        function login(){
+            let username = document.getElementById("username").value;
+            let password = document.getElementById("password").value;
+
+            let user = {
+                username: username,
+                password: password
+            };
+
+            // Passing it plain automatically names the keys!
+            let user2 = {username, password};
+
+            let jsonData = JSON.stringify(user);
+            let jsonData2 = JSON.stringify(user2);
+
+            console.log(jsonData);
+            console.log(jsonData2);
+
+            console.log(user);
+            console.log(user2);
+
+            if (parseData.username === "admin" && parseData.password === "123") {
+                document.getElementById("result").innerHTML = `Login successful! Welcome ${parseData.username}!`;
+            } else {
+                document.getElementById("result").innerHTML = `Login failed.`;
+            }
+        }
+        
+    </script>
+</body>
+
+</html>

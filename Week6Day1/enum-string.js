@@ -1,4 +1,5 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
 var Fruits;
 (function (Fruits) {
     Fruits["A"] = "Apple";
@@ -34,3 +35,4 @@ const stringUser = JSON.stringify(user);
 console.log(stringUser);
 const newUser = JSON.parse(stringUser);
 console.log(typeof newUser.type);
+//# sourceMappingURL=enum-string.js.map

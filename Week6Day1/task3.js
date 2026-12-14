@@ -1,4 +1,5 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
 var Direction;
 (function (Direction) {
     Direction[Direction["Up"] = 0] = "Up";
@@ -16,3 +17,4 @@ var Priority;
 ;
 console.log(Direction[2]);
 console.log(`Saved value 3 means: ${Priority[3]}`);
+//# sourceMappingURL=task3.js.map

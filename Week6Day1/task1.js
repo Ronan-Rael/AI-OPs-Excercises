@@ -1,4 +1,5 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
 var Direction;
 (function (Direction) {
     Direction[Direction["Up"] = 0] = "Up";
@@ -11,3 +12,4 @@ console.log(Direction.Up);
 console.log(Direction.Down);
 console.log(Direction.Left);
 console.log(Direction.Right);
+//# sourceMappingURL=task1.js.map

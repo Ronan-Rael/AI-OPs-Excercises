@@ -1,4 +1,5 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
 var Priority;
 (function (Priority) {
     Priority[Priority["Low"] = 1] = "Low";
@@ -17,3 +18,4 @@ console.log(Priority.Low);
 console.log(Priority.Medium);
 console.log(Priority.High);
 console.log(HTTPStatus.NotFound);
+//# sourceMappingURL=task2.js.map

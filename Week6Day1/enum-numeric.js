@@ -1,4 +1,5 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
 var HTTPStatusCode;
 (function (HTTPStatusCode) {
     HTTPStatusCode[HTTPStatusCode["OK"] = 200] = "OK";
@@ -6,3 +7,4 @@ var HTTPStatusCode;
 })(HTTPStatusCode || (HTTPStatusCode = {}));
 const i = HTTPStatusCode.Error;
 console.log(i);
+//# sourceMappingURL=enum-numeric.js.map

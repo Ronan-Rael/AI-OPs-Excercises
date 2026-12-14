@@ -1,4 +1,5 @@
 "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
 var Direction;
 (function (Direction) {
     Direction[Direction["Up"] = 0] = "Up";
@@ -58,3 +59,4 @@ function toOrderStatus(input) {
 }
 console.log(Object.keys(OrderStatus));
 console.log(`8. ${toOrderStatus("Delivered")} ${toOrderStatus("LOST")}`);
+//# sourceMappingURL=task4Onward.js.map

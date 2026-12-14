@@ -13,4 +13,12 @@ Day 4:
 - HackerRank: Java Output Formatting
 
 Day 5:
-- 
+- HackerRank: Java Loops I
+
+
+---
+
+WEEK 6:
+
+Day 1:
+- LeetCode: Top K Frequent Elements

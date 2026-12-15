@@ -33,7 +33,7 @@ public class DatabaseConnection {
 	CustomerMapper mapper = Mappers.getMapper(CustomerMapper.class);
 	
 	public Connection getConnection() {
-		String dbURL = "jdbc:mysql://localhost:3306/banking?useSSL=false";
+		String dbURL = "jdbc:mysql://localhost:3306/banking?allowPublicKeyRetrieval=true&useSSL=false";
 		String dbUsername = "root";
 		String dbPassword = "d3v|Lhijinx";
 		

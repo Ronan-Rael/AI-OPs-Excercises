@@ -166,16 +166,29 @@ public class Main{
 				break;
 			case 7:
 				System.out.println("Transferring money.");
-				System.out.println("Enter the account the transfer will be From.");
-				long accountNumber1 = InputUtility.getValidAccountNumber(sc, dbc);
-				if(accountNumber1 < 0) {
+				
+				long accountNumber1 = 0;
+				long accountNumber2 = 0;
+				
+				while(accountNumber1 == accountNumber2 ) {
+					System.out.println("Enter the account the transfer will be From.");
+					accountNumber1 = InputUtility.getValidAccountNumber(sc, dbc);
+					if(accountNumber1 < 0) {
+						break;
+					}
+					System.out.println("Enter the account the transfer will be To.");
+					accountNumber2 = InputUtility.getValidAccountNumber(sc, dbc);
+					if(accountNumber2 < 0) {
+						break;
+					}
+					if(accountNumber1 == accountNumber2) {
+						System.out.println("Accounts on either side of the transfer must be distinct. Please try again.");
+					}
+				}
+				if(accountNumber1 < 0 || accountNumber2 < 0) {
 					break;
 				}
-				System.out.println("Enter the account the transfer will be To.");
-				long accountNumber2 = InputUtility.getValidAccountNumber(sc, dbc);
-				if(accountNumber2 < 0) {
-					break;
-				}
+				
 				
 				double toTransfer = InputUtility.getValidTransfer(sc, dbc, accountNumber1, accountNumber2);
 				if(toTransfer < 0) {

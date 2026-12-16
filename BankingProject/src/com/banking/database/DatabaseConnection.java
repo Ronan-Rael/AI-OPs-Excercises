@@ -122,7 +122,7 @@ public class DatabaseConnection {
 		return null;
 	}
 	
-	public boolean checkCustomerExists(int id) {
+	public CustomerDTO getCustomer(int id) throws InvalidCustomerException{
 		String sql = "SELECT * FROM customer WHERE CustomerId=?";
 		
 		try(
@@ -133,7 +133,13 @@ public class DatabaseConnection {
 						
 			try (ResultSet result = statement.executeQuery();){
 				logger.info("Successfully checked if customer " + id + " exists.");
-				return result.next();
+				if(result.next()) {
+					Customer c = mapCustomerRow(result);
+					return mapper.toDto(c);
+				}
+				else {
+					throw new InvalidCustomerException("Customer " + id + " could not be found.");
+				}
 			} catch(Exception e) {
 				System.out.println("Customer exisiting check error.");
 				logger.info("Customer existing check error.");
@@ -145,7 +151,7 @@ public class DatabaseConnection {
 			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
-		return false;
+		throw new InvalidCustomerException("Customer " + id + " could not be found.");
 	}
 	
 	public void createAccount(Account newAccount) {

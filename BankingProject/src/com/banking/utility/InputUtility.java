@@ -3,6 +3,7 @@ import java.util.InputMismatchException;
 import java.util.Scanner;
 
 import com.banking.database.DatabaseConnection;
+import com.banking.exception.InvalidCustomerException;
 import com.banking.model.AccountType;
 import com.banking.model.SavingsAccount;
 
@@ -41,10 +42,16 @@ public class InputUtility {
 				}
 			}
 			
-			if((customerId < 0) || dbc.checkCustomerExists(customerId)) {
+			if((customerId < 0)) {
 				return customerId;
 			}
-			System.out.println("Customer could not be fetched. Try again, or enter -1 as an ID to exit.");
+			try {
+				dbc.getCustomer(customerId);
+				return customerId;
+			} catch(InvalidCustomerException e) {
+				System.out.println("Customer could not be fetched. Try again, or enter -1 as an ID to exit.");
+			}
+			
 		}
 	}
 	

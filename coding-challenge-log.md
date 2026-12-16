@@ -22,3 +22,12 @@ WEEK 6:
 
 Day 1:
 - LeetCode: Top K Frequent Elements
+
+Day 2:
+- HackerRank: Java Regex 1
+
+Day 3:
+- LeetCode: Longest Substring Without Repeating Characters
+
+Day 4:
+- 

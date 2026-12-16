@@ -4,7 +4,6 @@ import java.util.UUID;
 
 import com.banking.BankOperations;
 import com.banking.database.DatabaseConnection;
-import com.banking.exception.InsufficientBalanceException;
 import com.banking.exception.InvalidAccountException;
 import com.banking.exception.InvalidCustomerException;
 

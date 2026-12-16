@@ -4,7 +4,7 @@ function log(originalMethod: any, context: ClassMethodDecoratorContext) {
     return function (this: any, ...inputs: any[]){
         console.log(`Calling ${methodName} with arguments: ${inputs}`);
         console.log(`Result: ${originalMethod.call(this, ...inputs)}`);
-        return originalMethod.apply(this, ...inputs);
+        return originalMethod.call(this, ...inputs);
     }
 }
 

@@ -54,8 +54,7 @@ public class Main{
 			switch(choice) {
 			case 1:				
 				System.out.println("Creating customer.");
-				System.out.println("Enter customer name: ");
-				String name = sc.nextLine();
+				String name = InputUtility.getValidName(sc);
 				
 				String email = InputUtility.getValidEmail(sc);
 

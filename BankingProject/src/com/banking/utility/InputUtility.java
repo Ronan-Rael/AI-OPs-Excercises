@@ -3,11 +3,32 @@ import java.util.InputMismatchException;
 import java.util.Scanner;
 
 import com.banking.database.DatabaseConnection;
+import com.banking.exception.InvalidAccountException;
 import com.banking.exception.InvalidCustomerException;
 import com.banking.model.AccountType;
 import com.banking.model.SavingsAccount;
 
 public class InputUtility {
+	
+	public static String getValidName(Scanner sc) {
+	    while (true) {
+	        System.out.println("Enter customer name: ");
+	        String name = sc.nextLine().trim();
+
+	        if (name.isEmpty()) {
+	            System.out.println("Invalid name. Name cannot be empty.");
+	            continue;
+	        }
+
+	        // Allows Unicode letters plus common name punctuation.
+	        if (name.matches("^[\\p{L} .'-]+$")) {
+	            return name;
+	        }
+
+	        System.out.println("Invalid name. Use letters, spaces, apostrophes, periods, hyphens, or parentheses.");
+	    }
+	}
+	
 	public static String getValidPhoneNumber(Scanner sc) {
 		String number;
 		while (true) {
@@ -153,10 +174,15 @@ public class InputUtility {
 				}
 			}
 			
-			if((accountToDeposit < 0) || dbc.checkAccountExists(accountToDeposit)) {
+			if((accountToDeposit < 0)) {
 				return accountToDeposit;
 			}
-			System.out.println("Account could not be fetched. Try again, or enter -1 as an ID to exit.");
+			try{
+				dbc.getAccount(accountToDeposit);
+				return accountToDeposit;
+			} catch(InvalidAccountException e){
+				System.out.println("Account could not be fetched. Try again, or enter -1 as an ID to exit.");
+			}
 		}
 	}
 	

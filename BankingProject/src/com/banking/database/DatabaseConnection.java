@@ -137,9 +137,6 @@ public class DatabaseConnection {
 					Customer c = mapCustomerRow(result);
 					return mapper.toDto(c);
 				}
-				else {
-					throw new InvalidCustomerException("Customer " + id + " could not be found.");
-				}
 			} catch(Exception e) {
 				System.out.println("Customer exisiting check error.");
 				logger.info("Customer existing check error.");
@@ -189,7 +186,7 @@ public class DatabaseConnection {
 		}
 	}
 	
-	public boolean checkAccountExists(long id) {
+	public Account getAccount(long id) throws InvalidAccountException{
 		String sql = "SELECT * FROM bank_account WHERE AccountNumber=?";
 		
 		try(
@@ -200,7 +197,9 @@ public class DatabaseConnection {
 						
 			try (ResultSet result = statement.executeQuery();){
 				logger.info("Successful check of if account " + id + " exists.");
-				return result.next();
+				if(result.next()) {
+					return mapAccountRow(result);
+				}
 			} catch(Exception e) {
 				System.out.println("Account exisiting check error.");
 				logger.info("Account exisiting check error.");
@@ -212,7 +211,7 @@ public class DatabaseConnection {
 			logger.info("Connection failed.\n" + e);
 			e.printStackTrace();
 		}
-		return false;
+		throw new InvalidAccountException("Account " + id + " could not be found.");
 	}
 
 	public AccountType getAccountType(long id) {

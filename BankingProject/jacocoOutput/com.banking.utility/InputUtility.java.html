@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InputUtility.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JaCoCo Coverage Report</a> &gt; <a href="index.source.html" class="el_package">com.banking.utility</a> &gt; <span class="el_source">InputUtility.java</span></div><h1>InputUtility.java</h1><pre class="source lang-java linenums">package com.banking.utility;
+import java.util.InputMismatchException;
+import java.util.Scanner;
+
+import com.banking.database.DatabaseConnection;
+import com.banking.model.AccountType;
+import com.banking.model.SavingsAccount;
+
+<span class="nc" id="L9">public class InputUtility {</span>
+	public static String getValidPhoneNumber(Scanner sc) {
+		String number;
+<span class="nc" id="L12">		while (true) {</span>
+<span class="nc" id="L13">		    System.out.println(&quot;Enter customer phone number: &quot;);</span>
+<span class="nc" id="L14">		    number = sc.nextLine().trim();</span>
+
+<span class="nc" id="L16">		    String digits = number.replaceAll(&quot;\\D&quot;, &quot;&quot;);</span>
+<span class="nc" id="L17">		    boolean validFormat = number.matches(</span>
+<span class="nc" id="L18">		            &quot;^\\+?[0-9][0-9() .-]*[0-9]$&quot;</span>
+		    );
+
+<span class="nc bnc" id="L21" title="All 4 branches missed.">		    if (validFormat &amp;&amp; digits.length() &gt;= 10) {</span>
+<span class="nc" id="L22">		        return number;</span>
+		    }
+<span class="nc" id="L24">		    System.out.println(&quot;Invalid phone number. Enter at least 10 digits, using optional dashes or a country code.&quot;);</span>
+		}
+		
+	}
+	
+	public static int getValidCustomerId(Scanner sc, DatabaseConnection dbc) {
+		int customerId;
+<span class="nc" id="L31">		while(true) {</span>
+<span class="nc" id="L32">			while(true) {</span>
+				try {
+<span class="nc" id="L34">					System.out.println(&quot;Enter customer ID:&quot;);</span>
+<span class="nc" id="L35">					customerId = sc.nextInt();</span>
+<span class="nc" id="L36">					sc.nextLine();</span>
+<span class="nc" id="L37">					break;</span>
+<span class="nc" id="L38">				} catch(InputMismatchException e) {</span>
+<span class="nc" id="L39">					System.out.println(&quot;Please input a valid integer for customer ID.&quot;);</span>
+<span class="nc" id="L40">					sc.nextLine();</span>
+				}
+			}
+			
+<span class="nc bnc" id="L44" title="All 4 branches missed.">			if((customerId &lt; 0) || dbc.checkCustomerExists(customerId)) {</span>
+<span class="nc" id="L45">				return customerId;</span>
+			}
+<span class="nc" id="L47">			System.out.println(&quot;Customer could not be fetched. Try again, or enter -1 as an ID to exit.&quot;);</span>
+		}
+	}
+	
+	public static String getValidEmail(Scanner sc) {
+		String email;
+<span class="nc" id="L53">		while (true) {</span>
+<span class="nc" id="L54">		    System.out.println(&quot;Enter customer email: &quot;);</span>
+<span class="nc" id="L55">		    email = sc.nextLine().trim();</span>
+
+<span class="nc bnc" id="L57" title="All 2 branches missed.">		    if (email.matches(&quot;^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$&quot;)) {</span>
+<span class="nc" id="L58">		        return email;</span>
+		    }
+<span class="nc" id="L60">		    System.out.println(&quot;Invalid email format. Please try again.&quot;);</span>
+		}
+	}
+	
+	public static double getValidPositiveNumber(Scanner sc) {
+<span class="nc" id="L65">	    while (true) {</span>
+<span class="nc" id="L66">	        String balance = sc.nextLine().trim();</span>
+
+<span class="nc bnc" id="L68" title="All 2 branches missed.">	        if (balance.matches(&quot;^\\d{1,12}(\\.\\d{1,2})?$&quot;)) {</span>
+<span class="nc" id="L69">	            String digitsOnly = balance.replace(&quot;.&quot;, &quot;&quot;);</span>
+
+<span class="nc bnc" id="L71" title="All 2 branches missed.">	            if (digitsOnly.length() &lt;= 12) {</span>
+	                try {
+<span class="nc" id="L73">	                    return Double.parseDouble(balance);</span>
+<span class="nc" id="L74">	                } catch (NumberFormatException e) {</span>
+	                    // Continue to the validation prompt.
+	                }
+	            }
+	        }
+
+<span class="nc" id="L80">	        System.out.println(</span>
+<span class="nc" id="L81">	            &quot;Invalid number. Enter up to 12 digits total with no more than 2 decimal places.&quot;</span>
+	        );
+	    }
+	}
+	
+	public static double getValidNumber(Scanner sc) {
+<span class="nc" id="L87">	    while (true) {</span>
+<span class="nc" id="L88">	        String balance = sc.nextLine().trim();</span>
+
+<span class="nc bnc" id="L90" title="All 2 branches missed.">	        if (balance.matches(&quot;^-?\\d{1,12}(\\.\\d{1,2})?$&quot;)) {</span>
+<span class="nc" id="L91">	            String digitsOnly = balance.replace(&quot;.&quot;, &quot;&quot;);</span>
+
+<span class="nc bnc" id="L93" title="All 2 branches missed.">	            if (digitsOnly.length() &lt;= 12) {</span>
+	                try {
+<span class="nc" id="L95">	                    return Double.parseDouble(balance);</span>
+<span class="nc" id="L96">	                } catch (NumberFormatException e) {</span>
+	                    // Continue to the validation prompt.
+	                }
+	            }
+	        }
+
+<span class="nc" id="L102">	        System.out.println(</span>
+<span class="nc" id="L103">	            &quot;Invalid number. Enter up to 12 digits total with no more than 2 decimal places.&quot;</span>
+	        );
+	    }
+	}
+	
+	public static double getValidSavingsBalance(Scanner sc) {
+		double balance;
+<span class="nc" id="L110">		while(true) {</span>
+<span class="nc" id="L111">			balance = getValidNumber(sc);</span>
+<span class="nc bnc" id="L112" title="All 2 branches missed.">			if(balance &gt;= 100.0) {</span>
+<span class="nc" id="L113">				return balance;</span>
+			}
+<span class="nc" id="L115">			System.out.println(&quot;The minimum balance of a Savings account is 100.00. Please enter a valid initial balance.&quot;);</span>
+		}
+	}
+	
+	public static AccountType getValidAccountType(Scanner sc) {
+<span class="nc" id="L120">		while(true) {</span>
+<span class="nc" id="L121">			System.out.println(&quot;Enter account type: &quot;);</span>
+<span class="nc" id="L122">	        String atString = sc.nextLine().trim().toUpperCase();</span>
+	        
+<span class="nc bnc" id="L124" title="All 2 branches missed.">	        if(atString.equals(&quot;SAVINGS&quot;)) {</span>
+<span class="nc" id="L125">	        	return AccountType.SAVINGS;</span>
+	        }
+<span class="nc bnc" id="L127" title="All 2 branches missed.">	        else if(atString.equals(&quot;CURRENT&quot;)) {</span>
+<span class="nc" id="L128">	        	return AccountType.CURRENT;</span>
+	        }
+<span class="nc" id="L130">	        System.out.println(&quot;Valid account types are Savings and Current. Please input a valid account type.&quot;);</span>
+		}
+	}
+	
+	public static long getValidAccountNumber(Scanner sc, DatabaseConnection dbc) {
+		long accountToDeposit;
+<span class="nc" id="L136">		while(true) {</span>
+<span class="nc" id="L137">			while(true) {</span>
+				try {
+<span class="nc" id="L139">					System.out.println(&quot;Enter account number:&quot;);</span>
+<span class="nc" id="L140">					accountToDeposit = sc.nextInt();</span>
+<span class="nc" id="L141">					sc.nextLine();</span>
+<span class="nc" id="L142">					break;</span>
+<span class="nc" id="L143">				} catch(InputMismatchException e) {</span>
+<span class="nc" id="L144">					System.out.println(&quot;Please input a valid integer for account number.&quot;);</span>
+<span class="nc" id="L145">					sc.nextLine();</span>
+				}
+			}
+			
+<span class="nc bnc" id="L149" title="All 4 branches missed.">			if((accountToDeposit &lt; 0) || dbc.checkAccountExists(accountToDeposit)) {</span>
+<span class="nc" id="L150">				return accountToDeposit;</span>
+			}
+<span class="nc" id="L152">			System.out.println(&quot;Account could not be fetched. Try again, or enter -1 as an ID to exit.&quot;);</span>
+		}
+	}
+	
+	public static boolean checkValidDepositValue(DatabaseConnection dbc, long accountToDeposit, double toDeposit) {
+<span class="nc bnc" id="L157" title="All 2 branches missed.">		return toDeposit + dbc.getAccountBalance(accountToDeposit) &lt; 9999999999.99;</span>
+	}
+	
+	public static double getValidDeposit(Scanner sc, DatabaseConnection dbc, long accountToDeposit) {
+		double toDeposit;
+<span class="nc" id="L162">		while(true) {				</span>
+<span class="nc" id="L163">			System.out.println(&quot;Enter a non-negative amount to deposit, or a negative amount to quit.&quot;);</span>
+		
+<span class="nc" id="L165">			toDeposit = InputUtility.getValidNumber(sc);</span>
+<span class="nc bnc" id="L166" title="All 4 branches missed.">			if(toDeposit &lt; 0 || checkValidDepositValue(dbc, accountToDeposit, toDeposit)) {</span>
+<span class="nc" id="L167">				break;</span>
+			}
+			else {
+<span class="nc" id="L170">				System.out.println(&quot;Added value would cause account to exceed maximum allowed balance.&quot;);</span>
+			}
+		}
+<span class="nc" id="L173">		return toDeposit;</span>
+	}
+	
+	public static boolean checkValidWithdrawlValue(DatabaseConnection dbc, long accountToWithdraw, double toWithdraw) {
+<span class="nc" id="L177">		double minValue = 0.0;</span>
+<span class="nc bnc" id="L178" title="All 2 branches missed.">		if(dbc.getAccountType(accountToWithdraw) == AccountType.CURRENT) {</span>
+<span class="nc" id="L179">			minValue = SavingsAccount.minimumBalance;</span>
+		}
+<span class="nc bnc" id="L181" title="All 2 branches missed.">		return dbc.getAccountBalance(accountToWithdraw) - toWithdraw &gt;= minValue;</span>
+	}
+	
+	public static double getValidWithdrawl(Scanner sc, DatabaseConnection dbc, long accountToWithdraw) {
+		double toWithdraw;
+<span class="nc" id="L186">		while(true) {				</span>
+<span class="nc" id="L187">			System.out.println(&quot;Enter a non-negative amount to withdraw from account &quot; + accountToWithdraw +&quot;, or a negative amount to quit.&quot;);</span>
+		
+<span class="nc" id="L189">			toWithdraw = InputUtility.getValidNumber(sc);</span>
+			
+<span class="nc bnc" id="L191" title="All 4 branches missed.">			if(toWithdraw &lt; 0 || checkValidWithdrawlValue(dbc, accountToWithdraw, toWithdraw)) {</span>
+<span class="nc" id="L192">				return toWithdraw;</span>
+			}
+<span class="nc" id="L194">			System.out.println(&quot;Deposit would cause account to go below minimum allowed balance.&quot;);</span>
+		}
+	}
+	
+	public static double getValidTransfer(Scanner sc, DatabaseConnection dbc, long accountFrom, long accountTo) {
+		double toTransfer;
+		
+		while(true) {
+<span class="nc" id="L202">			System.out.println(&quot;Enter a non-negative amount to transfer, or a negative amount to quit.&quot;);</span>
+<span class="nc" id="L203">			toTransfer = InputUtility.getValidNumber(sc);</span>
+			
+<span class="nc bnc" id="L205" title="All 2 branches missed.">			if(toTransfer &lt; 0) {</span>
+<span class="nc" id="L206">				return toTransfer;</span>
+			}
+<span class="nc bnc" id="L208" title="All 2 branches missed.">			if(!checkValidWithdrawlValue(dbc, accountFrom, toTransfer)) {</span>
+<span class="nc" id="L209">				System.out.println(&quot;Withdrawl would cause account &quot; + accountFrom + &quot; to go below minimum allowed balance.&quot;);</span>
+<span class="nc" id="L210">				continue;</span>
+			}
+<span class="nc bnc" id="L212" title="All 2 branches missed.">			if(!checkValidDepositValue(dbc, accountTo, toTransfer)) {</span>
+<span class="nc" id="L213">				System.out.println(&quot;Deposit would cause account &quot; + accountTo + &quot; to go above maximum allowed balance.&quot;);</span>
+<span class="nc" id="L214">				continue;</span>
+			}
+<span class="nc" id="L216">			return toTransfer;</span>
+		}
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

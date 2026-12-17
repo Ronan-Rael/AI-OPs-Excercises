@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MappingTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JaCoCo Coverage Report</a> &gt; <a href="index.source.html" class="el_package">com.banking.test</a> &gt; <span class="el_source">MappingTest.java</span></div><h1>MappingTest.java</h1><pre class="source lang-java linenums">package com.banking.test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.banking.database.DatabaseConnection;
+import com.banking.model.Customer;
+
+@ExtendWith(MockitoExtension.class)
+<span class="fc" id="L18">class MappingTest {</span>
+
+    private DatabaseConnection dbc;
+
+    @Mock
+    private ResultSet result;
+
+    @BeforeEach
+    void setUp() {
+<span class="fc" id="L27">        dbc = new DatabaseConnection();</span>
+<span class="fc" id="L28">    }</span>
+
+    @Test
+    void mapsAllCustomerColumns() throws SQLException {
+<span class="fc" id="L32">        org.mockito.Mockito.when(result.getInt(&quot;CustomerId&quot;)).thenReturn(101);</span>
+<span class="fc" id="L33">        org.mockito.Mockito.when(result.getString(&quot;Email&quot;))</span>
+<span class="fc" id="L34">            .thenReturn(&quot;jane@example.com&quot;);</span>
+<span class="fc" id="L35">        org.mockito.Mockito.when(result.getString(&quot;FullName&quot;))</span>
+<span class="fc" id="L36">            .thenReturn(&quot;Jane Doe&quot;);</span>
+<span class="fc" id="L37">        org.mockito.Mockito.when(result.getString(&quot;PhoneNumber&quot;))</span>
+<span class="fc" id="L38">            .thenReturn(&quot;555-1234&quot;);</span>
+
+<span class="fc" id="L40">        Customer customer = dbc.mapCustomerRow(result);</span>
+
+<span class="fc" id="L42">        assertEquals(101, customer.getID());</span>
+<span class="fc" id="L43">        assertEquals(&quot;jane@example.com&quot;, customer.getEmail());</span>
+<span class="fc" id="L44">        assertEquals(&quot;Jane Doe&quot;, customer.getName());</span>
+<span class="fc" id="L45">        assertEquals(&quot;555-1234&quot;, customer.getPhoneNumber());</span>
+<span class="fc" id="L46">    }</span>
+
+    @Test
+    void throwsSQLExceptionWhenColumnIsMissing() throws SQLException {
+<span class="fc" id="L50">        org.mockito.Mockito.when(result.getInt(&quot;CustomerId&quot;)).thenReturn(101);</span>
+<span class="fc" id="L51">        org.mockito.Mockito.when(result.getString(&quot;Email&quot;))</span>
+<span class="fc" id="L52">            .thenReturn(&quot;jane@example.com&quot;);</span>
+<span class="fc" id="L53">        org.mockito.Mockito.when(result.getString(&quot;FullName&quot;))</span>
+<span class="fc" id="L54">            .thenThrow(new SQLException(&quot;Column not found: FullName&quot;));</span>
+
+<span class="fc" id="L56">        assertThrows(SQLException.class,</span>
+<span class="pc" id="L57">            () -&gt; dbc.mapCustomerRow(result));</span>
+<span class="fc" id="L58">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

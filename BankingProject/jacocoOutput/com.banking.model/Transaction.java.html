@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Transaction.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JaCoCo Coverage Report</a> &gt; <a href="index.source.html" class="el_package">com.banking.model</a> &gt; <span class="el_source">Transaction.java</span></div><h1>Transaction.java</h1><pre class="source lang-java linenums">package com.banking.model;
+import java.time.LocalDateTime;
+
+public class Transaction {
+	
+	private int transactionID;
+	private long accountNumber;
+	private TransactionType transactionType;
+	private double amount;
+	// Records the two participants in the transaction.
+	// Format rules:
+	// Withdrawl: &lt;AccountID&gt;WX
+	// Deposit: &lt;AccountID&gt;DX
+	// Transfer: &lt;Account1ID&gt;T&lt;Account2ID&gt;
+	private String transactionRef;
+	private LocalDateTime transactionDateTime;
+	
+	
+	@Override
+	public String toString() {
+<span class="nc" id="L21">	    return String.format(</span>
+<span class="nc" id="L22">	        &quot;+------------------+-------------------------------+%n&quot;</span>
+	      + &quot;| Transaction ID   | %-29d |%n&quot;
+	      + &quot;| Account Number   | %-29d |%n&quot;
+	      + &quot;| Transaction Type| %-29s |%n&quot;
+	      + &quot;| Amount           | %-29.2f |%n&quot;
+	      + &quot;| Transaction Ref  | %-29s |%n&quot;
+	      + &quot;| Date/Time        | %-29s |%n&quot;
+	      + &quot;+------------------+-------------------------------+&quot;,
+<span class="nc" id="L30">	        transactionID,</span>
+<span class="nc" id="L31">	        accountNumber,</span>
+<span class="nc" id="L32">	        transactionType,</span>
+<span class="nc" id="L33">	        amount,</span>
+<span class="nc" id="L34">	        transactionRef,</span>
+<span class="nc" id="L35">	        transactionDateTime</span>
+	    );
+	}
+	
+	public String toStringTable() {
+<span class="nc" id="L40">		return String.format(</span>
+<span class="nc" id="L41">		        &quot;| %14d | %15d | %-15s | %12.2f | %-25s | %-19s |&quot;,</span>
+<span class="nc" id="L42">		        transactionID,</span>
+<span class="nc" id="L43">		        accountNumber,</span>
+<span class="nc" id="L44">		        transactionType,</span>
+<span class="nc" id="L45">		        amount,</span>
+<span class="nc" id="L46">		        transactionRef,</span>
+<span class="nc" id="L47">		        transactionDateTime</span>
+		    );
+	}
+
+	public void setTransactionId(int transactionID) {
+<span class="nc" id="L52">		this.transactionID = transactionID;</span>
+<span class="nc" id="L53">	}</span>
+	
+	public int getTransactionId() {
+<span class="nc" id="L56">		return transactionID;</span>
+	}
+
+	public long getAccountNumber() {
+<span class="nc" id="L60">		return accountNumber;</span>
+	}
+
+	public void setAccountNumber(long accountNumber) {
+<span class="nc" id="L64">		this.accountNumber = accountNumber;</span>
+<span class="nc" id="L65">	}</span>
+
+
+
+	public TransactionType getTransactionType() {
+<span class="nc" id="L70">		return transactionType;</span>
+	}
+
+
+
+	public void setTransactionType(TransactionType transactionType) {
+<span class="nc" id="L76">		this.transactionType = transactionType;</span>
+<span class="nc" id="L77">	}</span>
+
+
+
+	public double getAmount() {
+<span class="nc" id="L82">		return amount;</span>
+	}
+
+
+
+	public void setAmount(double amount) {
+<span class="nc" id="L88">		this.amount = amount;</span>
+<span class="nc" id="L89">	}</span>
+
+
+
+	public String getTransactionRef() {
+<span class="nc" id="L94">		return transactionRef;</span>
+	}
+
+
+
+	public void setTransactionRef(String transactionRef) {
+<span class="nc" id="L100">		this.transactionRef = transactionRef;</span>
+<span class="nc" id="L101">	}</span>
+
+
+
+	public LocalDateTime getTransactionDate() {
+<span class="nc" id="L106">		return transactionDateTime;</span>
+	}
+
+
+
+	public void setTransactionDate(LocalDateTime transactionDateTime) {
+<span class="nc" id="L112">		this.transactionDateTime = transactionDateTime;</span>
+<span class="nc" id="L113">	}</span>
+	
+<span class="nc" id="L115">	public Transaction() {</span>
+		
+<span class="nc" id="L117">	}</span>
+	
+<span class="nc" id="L119">	public Transaction(int transactionID, long accountNumber, TransactionType transactionType, double amount, String transactionRef, LocalDateTime transactionDateTime){</span>
+<span class="nc" id="L120">		this.transactionID = transactionID;</span>
+<span class="nc" id="L121">		this.accountNumber = accountNumber;</span>
+<span class="nc" id="L122">		this.transactionType = transactionType;</span>
+<span class="nc" id="L123">		this.amount = amount;</span>
+<span class="nc" id="L124">		this.transactionRef = transactionRef;</span>
+<span class="nc" id="L125">		this.transactionDateTime = transactionDateTime;</span>
+<span class="nc" id="L126">	}</span>
+
+	public static void main(String[] args) {
+
+<span class="nc" id="L130">	}</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

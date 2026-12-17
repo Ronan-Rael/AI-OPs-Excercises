@@ -1,0 +1,65 @@
+Dec 09, 2026 6:49:57 PM com.banking.database.DatabaseConnection createCustomer
+INFO: New customer account created.
+	Menreiki, ID: 6
+Dec 09, 2026 6:56:02 PM com.banking.Main main
+INFO: Main program started.
+Dec 14, 2026 1:22:56 PM com.banking.Main main
+INFO: Main program started.
+Dec 14, 2026 1:23:02 PM com.banking.database.DatabaseConnection checkAccountExists
+INFO: Successful check of if account 3 exists.
+Dec 14, 2026 1:23:03 PM com.banking.database.DatabaseConnection checkAccountExists
+INFO: Successful check of if account 3 exists.
+Dec 14, 2026 1:23:11 PM com.banking.database.DatabaseConnection checkAccountExists
+INFO: Successful check of if account 2 exists.
+Dec 14, 2026 1:23:12 PM com.banking.database.DatabaseConnection checkAccountExists
+INFO: Successful check of if account 1 exists.
+Dec 14, 2026 1:23:16 PM com.banking.database.DatabaseConnection getAccountType
+INFO: Successful retreival of type of account 2
+Dec 14, 2026 1:23:16 PM com.banking.database.DatabaseConnection getAccountBalance
+INFO: Successful retreival of balance of account 2
+Dec 14, 2026 1:23:16 PM com.banking.database.DatabaseConnection getAccountBalance
+INFO: Successful retreival of balance of account 1
+Dec 14, 2026 1:23:16 PM com.banking.database.DatabaseConnection withdraw
+INFO: Successful withdrawl of 20.0 from account 2
+Dec 14, 2026 1:23:16 PM com.banking.database.DatabaseConnection deposit
+INFO: Successful deposit of 20.0 to account 1
+Dec 14, 2026 1:23:16 PM com.banking.database.DatabaseConnection logTransaction
+INFO: New transaction logged at 2026-12-14T13:23:16.508140.
+	2T1, ID: 3
+Dec 14, 2026 1:23:16 PM com.banking.database.DatabaseConnection transferTransaction
+INFO: Successful transfer: 2 -> 20.0 -> 1
+Dec 14, 2026 1:23:20 PM com.banking.Main main
+INFO: Main program ended.
+Dec 16, 2026 2:40:16 PM com.banking.Main main
+INFO: Main program started.
+Dec 16, 2026 2:45:28 PM com.banking.database.DatabaseConnection createCustomer
+INFO: New customer account created.
+	Quinten, ID: 10
+Dec 16, 2026 2:45:35 PM com.banking.database.DatabaseConnection getAllCustomers
+INFO: Successfully retreived all customers.
+Dec 16, 2026 2:45:35 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 1
+Dec 16, 2026 2:45:35 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 1
+Dec 16, 2026 2:45:35 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 3
+Dec 16, 2026 2:45:35 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 4
+Dec 16, 2026 2:46:00 PM com.banking.Main main
+INFO: Main program started.
+Dec 16, 2026 2:46:09 PM com.banking.database.DatabaseConnection getAccount
+INFO: Successful check of if account 2 exists.
+Dec 16, 2026 2:46:09 PM com.banking.database.DatabaseConnection getAccountBalance
+INFO: Successful retreival of balance of account 2
+Dec 16, 2026 2:46:20 PM com.banking.database.DatabaseConnection getAccount
+INFO: Successful check of if account 1 exists.
+Dec 16, 2026 2:46:22 PM com.banking.database.DatabaseConnection getAccount
+INFO: Successful check of if account 78 exists.
+Dec 16, 2026 2:46:41 PM com.banking.database.DatabaseConnection getAccount
+INFO: Successful check of if account 2 exists.
+Dec 16, 2026 2:46:41 PM com.banking.database.DatabaseConnection getAccountTransactions
+INFO: Successfully retreived transactions for account 2
+Dec 17, 2026 7:02:49 AM com.banking.Main main
+INFO: Main program started.
+Dec 17, 2026 7:02:54 AM com.banking.Main main
+INFO: Main program ended.

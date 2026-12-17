@@ -1,0 +1,185 @@
+Prompt:
+Act as a senior java developer. Create two new methods for InputUtility, following their established structure; each should take in a Scanner object, and each should repeatedly ask the user for valid input for their case, repeating an infinite loop until a valid answer is given, then returning that answer as a String.
+
+The first method, getValidEmail, should retrive a valid email from the user.
+
+The second method, getValidPhoneNumber, should retreive a valid phone number from the user, taking into account possible preceeding area codes and dashes.
+
+
+Response:
+	public static String getValidPhoneNumber(Scanner sc) {
+		String number;
+		while (true) {
+		    System.out.println("Enter customer phone number: ");
+		    number = sc.nextLine().trim();
+
+		    String digits = number.replaceAll("\\D", "");
+		    boolean validFormat = number.matches(
+		            "^\\+?[0-9][0-9() .-]*[0-9]$"
+		    );
+
+		    if (validFormat && digits.length() >= 10) {
+		        return number;
+		    }
+		    System.out.println("Invalid phone number. Enter at least 10 digits, using optional dashes or a country code.");
+		}
+		
+	}
+	
+	public static String getValidEmail(Scanner sc) {
+		String email;
+		while (true) {
+		    System.out.println("Enter customer email: ");
+		    email = sc.nextLine().trim();
+
+		    if (email.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+		        return email;
+		    }
+		    System.out.println("Invalid email format. Please try again.");
+		}
+	}
+	
+	
+---
+
+Prompt:
+	private Customer mapCustomerRow(ResultSet result) throws SQLException{
+		Customer customer = new Customer();
+		customer.setID(result.getInt("CustomerId"));
+		customer.setEmail(result.getString("Email"));
+		customer.setName(result.getString("FullName"));
+		customer.setPhoneNumber(result.getString("PhoneNumber"));
+		return customer;
+	}
+
+For this method, write a test case class to test whether the resultset is mapping to a customer properly when it has all the necessary columns, and that it is properly throwing an SQLException when it lacks a column.
+
+
+Response:
+@ExtendWith(MockitoExtension.class)
+class MappingTest {
+
+    private YourClass yourClass;
+
+    @Mock
+    private ResultSet result;
+
+    @BeforeEach
+    void setUp() {
+        yourClass = new yourClass();
+    }
+
+    @Test
+    void mapsAllCustomerColumns() throws SQLException {
+        org.mockito.Mockito.when(result.getInt("CustomerId")).thenReturn(101);
+        org.mockito.Mockito.when(result.getString("Email"))
+            .thenReturn("jane@example.com");
+        org.mockito.Mockito.when(result.getString("FullName"))
+            .thenReturn("Jane Doe");
+        org.mockito.Mockito.when(result.getString("PhoneNumber"))
+            .thenReturn("555-1234");
+
+        Result result = yourClass.mapCustomerRow(result);
+
+        assertEquals(101, result.getID());
+        assertEquals("jane@example.com", customer.getEmail());
+        assertEquals("Jane Doe", customer.getName());
+        assertEquals("555-1234", customer.getPhoneNumber());
+    }
+
+    @Test
+    void throwsSQLExceptionWhenColumnIsMissing() throws SQLException {
+        org.mockito.Mockito.when(result.getInt("CustomerId")).thenReturn(101);
+        org.mockito.Mockito.when(result.getString("Email"))
+            .thenReturn("jane@example.com");
+        org.mockito.Mockito.when(result.getString("FullName"))
+            .thenThrow(new SQLException("Column not found: FullName"));
+
+        assertThrows(SQLException.class,
+            () -> result.mapCustomerRow(result));
+    }
+}
+
+Replace YourClass with the actual class containing mapCustomerRow. Note that mapCustomerRow is currently private, so this test will require the method to be package-private or protected, or it can be tested through the public method that calls it.
+
+
+---
+
+
+PROMPT: 
+
+	private int transactionID;
+	private long accountNumber;
+	private TransactionType transactionType;
+	private double amount;
+	// Records the two participants in the transaction.
+	// Format rules:
+	// Withdrawl: <AccountID>WX
+	// Deposit: <AccountID>DX
+	// Transfer: <Account1ID>T<Account2ID>
+	private String transactionRef;
+	private LocalDateTime transactionDateTime;
+	
+	
+	
+	@Override
+	public String toString() {
+		return "Transaction [transactionID=" + transactionID + ", accountNumber=" + accountNumber + ", transactionType="
+				+ transactionType + ", amount=" + amount + ", transactionRef=" + transactionRef
+				+ ", transactionDateTime=" + transactionDateTime + "]";
+	}
+
+Rewrite the given toString method to be in a cleanly formatted, consistently-widthed table.
+
+
+Response:
+@Override
+public String toString() {
+    return String.format(
+        "+------------------+-------------------------------+%n"
+      + "| Transaction ID   | %-29d |%n"
+      + "| Account Number   | %-29d |%n"
+      + "| Transaction Type| %-29s |%n"
+      + "| Amount           | %-29.2f |%n"
+      + "| Transaction Ref  | %-29s |%n"
+      + "| Date/Time        | %-29s |%n"
+      + "+------------------+-------------------------------+",
+        transactionID,
+        accountNumber,
+        transactionType,
+        amount,
+        transactionRef,
+        transactionDateTime
+    );
+}
+
+
+---
+
+PROMPT:
+Redo the previous, so they print in a single row, without specifying their names. Then, provide a statement that gives a header and footer for this, marking where the toString should be called in-between.
+
+
+Output:
+@Override
+public String toString() {
+    return String.format(
+        "| %12d | %16d | %-15s | %12.2f | %-25s | %-20s |",
+        transactionID,
+        accountNumber,
+        transactionType,
+        amount,
+        transactionRef,
+        transactionDateTime
+    );
+}
+String header =
+    "| TransactionID  | AccountNumber   | TransactionType | Amount       | TransactionRef            | Date/Time           |\n"
+  + "|----------------|-----------------|-----------------|--------------|---------------------------|---------------------|";
+
+// Call the transaction's toString() here.
+// System.out.println(transaction);
+
+String footer =
+    "|----------------|-----------------|-----------------|--------------|---------------------------|---------------------|";
+

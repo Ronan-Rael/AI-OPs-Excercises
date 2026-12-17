@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DatabaseConnection.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JaCoCo Coverage Report</a> &gt; <a href="index.source.html" class="el_package">com.banking.database</a> &gt; <span class="el_source">DatabaseConnection.java</span></div><h1>DatabaseConnection.java</h1><pre class="source lang-java linenums">package com.banking.database;
+
+import java.util.UUID;
+import java.util.logging.Logger;
+
+import com.banking.exception.InvalidAccountException;
+import com.banking.exception.InvalidCustomerException;
+import com.banking.model.*;
+
+import java.util.HashSet;
+
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Types;
+import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.mapstruct.factory.Mappers;
+import com.banking.utility.CustomerMapper;
+
+<span class="fc" id="L29">public class DatabaseConnection {</span>
+	
+<span class="fc" id="L31">	private static final Logger logger = Logger.getLogger(DatabaseConnection.class.getName());</span>
+	
+<span class="fc" id="L33">	CustomerMapper mapper = Mappers.getMapper(CustomerMapper.class);</span>
+	
+	public Connection getConnection() {
+<span class="fc" id="L36">		String dbURL = &quot;jdbc:mysql://localhost:3306/banking?useSSL=false&quot;;</span>
+<span class="fc" id="L37">		String dbUsername = &quot;root&quot;;</span>
+<span class="fc" id="L38">		String dbPassword = &quot;d3v|Lhijinx&quot;;</span>
+		
+		try {
+<span class="fc" id="L41">			Connection conn = DriverManager.getConnection(dbURL, dbUsername, dbPassword);</span>
+			
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">			if(conn != null) {</span>
+<span class="fc" id="L44">				return conn;</span>
+			}
+			else {
+<span class="nc" id="L47">				System.out.println(&quot;Incorrect Credentials&quot;);</span>
+			}
+<span class="nc" id="L49">		}</span>
+<span class="nc" id="L50">		catch(SQLException e) {</span>
+<span class="nc" id="L51">			System.out.println(&quot;DB Connection unsuccessful.\n&quot;+e.getMessage());</span>
+<span class="nc" id="L52">			e.printStackTrace();</span>
+		}
+<span class="nc" id="L54">		return null;</span>
+	}
+	
+	public Customer mapCustomerRow(ResultSet result) throws SQLException{
+<span class="fc" id="L58">		Customer customer = new Customer();</span>
+<span class="fc" id="L59">		customer.setID(result.getInt(&quot;CustomerId&quot;));</span>
+<span class="fc" id="L60">		customer.setEmail(result.getString(&quot;Email&quot;));</span>
+<span class="fc" id="L61">		customer.setName(result.getString(&quot;FullName&quot;));</span>
+<span class="fc" id="L62">		customer.setPhoneNumber(result.getString(&quot;PhoneNumber&quot;));</span>
+<span class="fc" id="L63">		return customer;</span>
+	}
+	
+	public void createCustomer(CustomerDTO newCustomer){
+<span class="fc" id="L67">		String sql = &quot;INSERT INTO customer (FullName, Email, PhoneNumber) VALUES (?, ?, ?)&quot;;</span>
+		
+<span class="fc" id="L69">		try(</span>
+<span class="fc" id="L70">				Connection conn = getConnection();</span>
+<span class="fc" id="L71">				PreparedStatement statement = conn.prepareStatement( sql , Statement.RETURN_GENERATED_KEYS )){</span>
+<span class="fc" id="L72">			statement.setString(1, newCustomer.getName());</span>
+<span class="fc" id="L73">			statement.setString(2, newCustomer.getEmail());</span>
+<span class="fc" id="L74">			statement.setString(3, newCustomer.getPhoneNumber());</span>
+			
+			try {
+<span class="fc" id="L77">				int affectedRows = statement.executeUpdate();</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">				if(affectedRows &gt; 0) {</span>
+<span class="fc" id="L79">					try( ResultSet generatedKeys = statement.getGeneratedKeys()){</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">						if(generatedKeys.next()) {</span>
+<span class="fc" id="L81">							long newId = generatedKeys.getLong(1);</span>
+<span class="fc" id="L82">							System.out.println(&quot;New customer account created.\n\t&quot; + newCustomer.getName() + &quot;, ID: &quot; + newId);</span>
+<span class="fc" id="L83">							logger.info(&quot;New customer account created.\n\t&quot; + newCustomer.getName() + &quot;, ID: &quot; + newId);</span>
+						}
+<span class="nc" id="L85">					} catch(Exception e) {</span>
+<span class="nc" id="L86">						e.printStackTrace();</span>
+					}
+				}
+<span class="nc" id="L89">			} catch(SQLException e) {</span>
+<span class="nc" id="L90">				System.out.println(&quot;New customer add failed.&quot;);</span>
+<span class="nc" id="L91">				logger.info(&quot;New customer add failed.\n&quot; + e);</span>
+<span class="nc" id="L92">				e.printStackTrace();</span>
+			}
+			
+<span class="nc" id="L95">		} catch (SQLException e) {</span>
+<span class="nc" id="L96">			System.out.println(&quot;Connection failed.&quot;);</span>
+<span class="nc" id="L97">			logger.info(&quot;Connection failed.\n&quot; + e);</span>
+<span class="nc" id="L98">			e.printStackTrace();</span>
+		}
+<span class="fc" id="L100">	}</span>
+	
+	public List&lt;CustomerDTO&gt; getAllCustomers(){
+<span class="fc" id="L103">		String sql = &quot;SELECT * FROM customer&quot;;</span>
+		
+<span class="fc" id="L105">		List&lt;CustomerDTO&gt; customers = new ArrayList&lt;&gt;();</span>
+		
+<span class="fc" id="L107">		try(Connection conn = getConnection();</span>
+<span class="fc" id="L108">				Statement statement = conn.createStatement();){</span>
+<span class="fc" id="L109">			ResultSet result = statement.executeQuery(sql);</span>
+			
+<span class="fc bfc" id="L111" title="All 2 branches covered.">			while(result.next()) {</span>
+<span class="fc" id="L112">				Customer c = mapCustomerRow(result);</span>
+<span class="fc" id="L113">				customers.add(mapper.toDto( c ));</span>
+			}
+<span class="fc" id="L115">			logger.info(&quot;Successfully retreived all customers.&quot;);</span>
+<span class="fc" id="L116">			return customers;</span>
+<span class="nc" id="L117">		} catch (SQLException e) {</span>
+<span class="nc" id="L118">			System.out.println(&quot;Connection failed.&quot;);</span>
+<span class="nc" id="L119">			logger.info(&quot;Connection failed.\n&quot; + e);</span>
+<span class="nc" id="L120">			e.printStackTrace();</span>
+		}
+<span class="nc" id="L122">		return null;</span>
+	}
+	
+	public boolean checkCustomerExists(int id) {
+<span class="fc" id="L126">		String sql = &quot;SELECT * FROM customer WHERE CustomerId=?&quot;;</span>
+		
+<span class="fc" id="L128">		try(</span>
+<span class="fc" id="L129">				Connection conn = getConnection();</span>
+<span class="fc" id="L130">				PreparedStatement statement = conn.prepareStatement( sql)){</span>
+<span class="fc" id="L131">			statement.setInt(1, id);</span>
+			
+						
+<span class="fc" id="L134">			try (ResultSet result = statement.executeQuery();){</span>
+<span class="fc" id="L135">				logger.info(&quot;Successfully checked if customer &quot; + id + &quot; exists.&quot;);</span>
+<span class="fc" id="L136">				return result.next();</span>
+<span class="nc" id="L137">			} catch(Exception e) {</span>
+<span class="nc" id="L138">				System.out.println(&quot;Customer exisiting check error.&quot;);</span>
+<span class="nc" id="L139">				logger.info(&quot;Customer existing check error.&quot;);</span>
+<span class="nc" id="L140">				e.printStackTrace();</span>
+			}
+			
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">		}catch(SQLException e) {</span>
+<span class="nc" id="L144">			System.out.println(&quot;Connection failed.&quot;);</span>
+<span class="nc" id="L145">			logger.info(&quot;Connection failed.\n&quot; + e);</span>
+<span class="nc" id="L146">			e.printStackTrace();</span>
+		}
+<span class="nc" id="L148">		return false;</span>
+	}
+	
+	public void createAccount(Account newAccount) {
+<span class="nc" id="L152">		String sql = &quot;INSERT INTO bank_account (CustomerId, AccountType, Balance, DateCreated, InterestRate) VALUES (?, ?, ?, ?, ?)&quot;;</span>
+		
+<span class="nc" id="L154">		try(</span>
+<span class="nc" id="L155">				Connection conn = getConnection();</span>
+<span class="nc" id="L156">				PreparedStatement statement = conn.prepareStatement( sql , Statement.RETURN_GENERATED_KEYS )){</span>
+<span class="nc" id="L157">			statement.setInt(1, newAccount.getCustomerId());</span>
+<span class="nc" id="L158">			statement.setString(2, newAccount.getAccountType().name());</span>
+<span class="nc" id="L159">			statement.setDouble(3, newAccount.getAccountBalance());</span>
+<span class="nc" id="L160">			statement.setObject(4, newAccount.getDateCreated());</span>
+<span class="nc" id="L161">			statement.setDouble(5, newAccount.getInterestRate());</span>
+			
+			try {
+<span class="nc" id="L164">				int affectedRows = statement.executeUpdate();</span>
+<span class="nc bnc" id="L165" title="All 2 branches missed.">				if(affectedRows &gt; 0) {</span>
+<span class="nc" id="L166">					try( ResultSet generatedKeys = statement.getGeneratedKeys()){</span>
+<span class="nc bnc" id="L167" title="All 2 branches missed.">						if(generatedKeys.next()) {</span>
+<span class="nc" id="L168">							long newId = generatedKeys.getLong(1);</span>
+<span class="nc" id="L169">							System.out.println(&quot;New account created.\n\tCustomer ID: &quot; + newAccount.getCustomerId() + &quot;, ID: &quot; + newId);</span>
+<span class="nc" id="L170">							logger.info(&quot;New account created.\n\tCustomer ID: &quot; + newAccount.getCustomerId() + &quot;, ID: &quot; + newId);</span>
+						}
+					}
+				}
+<span class="nc" id="L174">			} catch(SQLException e) {</span>
+<span class="nc" id="L175">				System.out.println(&quot;New account add failed.&quot;);</span>
+<span class="nc" id="L176">				logger.info(&quot;New account add failed.&quot;);</span>
+<span class="nc" id="L177">				e.printStackTrace();</span>
+			}
+<span class="nc" id="L179">		} catch (SQLException e) {</span>
+<span class="nc" id="L180">			System.out.println(&quot;Connection failed.&quot;);</span>
+<span class="nc" id="L181">			logger.info(&quot;Connection failed.\n&quot; + e);</span>
+<span class="nc" id="L182">			e.printStackTrace();</span>
+		}
+<span class="nc" id="L184">	}</span>
+	
+	public boolean checkAccountExists(long id) {
+<span class="nc" id="L187">		String sql = &quot;SELECT * FROM bank_account WHERE AccountNumber=?&quot;;</span>
+		
+<span class="nc" id="L189">		try(</span>
+<span class="nc" id="L190">				Connection conn = getConnection();</span>
+<span class="nc" id="L191">				PreparedStatement statement = conn.prepareStatement( sql)){</span>
+<span class="nc" id="L192">			statement.setLong(1, id);</span>
+			
+						
+<span class="nc" id="L195">			try (ResultSet result = statement.executeQuery();){</span>
+<span class="nc" id="L196">				logger.info(&quot;Successful check of if account &quot; + id + &quot; exists.&quot;);</span>
+<span class="nc" id="L197">				return result.next();</span>
+<span class="nc" id="L198">			} catch(Exception e) {</span>
+<span class="nc" id="L199">				System.out.println(&quot;Account exisiting check error.&quot;);</span>
+<span class="nc" id="L200">				logger.info(&quot;Account exisiting check error.&quot;);</span>
+<span class="nc" id="L201">				e.printStackTrace();</span>
+			}
+			
+<span class="nc bnc" id="L204" title="All 2 branches missed.">		}catch(SQLException e) {</span>
+<span class="nc" id="L205">			System.out.println(&quot;Connection failed.&quot;);</span>
+<span class="nc" id="L206">			logger.info(&quot;Connection failed.\n&quot; + e);</span>
+<span class="nc" id="L207">			e.printStackTrace();</span>
+		}
+<span class="nc" id="L209">		return false;</span>
+	}
+
+	public AccountType getAccountType(long id) {
+<span class="nc" id="L213">		String sql = &quot;SELECT AccountType FROM bank_account WHERE AccountNumber=?&quot;;</span>
+		
+<span class="nc" id="L215">		try(Connection conn = getConnection();</span>
+<span class="nc" id="L216">				PreparedStatement statement = conn.prepareStatement( sql )){</span>
+<span class="nc" id="L217">			statement.setLong(1, id);</span>
+			
+			
+<span class="nc" id="L220">			try (ResultSet result = statement.executeQuery();){</span>
+<span class="nc bnc" id="L221" title="All 2 branches missed.">				if(result.next()) {</span>
+<span class="nc" id="L222">					logger.info(&quot;Successful retreival of type of account &quot; + id);</span>
+<span class="nc" id="L223">					return AccountType.valueOf(result.getString(&quot;AccountType&quot;));</span>
+				}
+<span class="nc" id="L225">			} catch(Exception e) {</span>
+<span class="nc" id="L226">				System.out.println(&quot;Account exisiting check failed.&quot;);</span>
+<span class="nc" id="L227">				logger.info(&quot;Account exisiting check failed.&quot;);</span>
+<span class="nc" id="L228">				e.printStackTrace();</span>
+			}
+			
+<span class="nc bnc" id="L231" title="All 2 branches missed.">		} catch (SQLException e) {</span>
+<span class="nc" id="L232">			System.out.println(&quot;Connection failed.&quot;);</span>
+<span class="nc" id="L233">			logger.info(&quot;Connection failed.\n&quot; + e);</span>
+<span class="nc" id="L234">			e.printStackTrace();</span>
+		}
+<span class="nc" id="L236">		return null;</span>
+	}
+	
+	public double getAccountBalance(long id) {
+<span class="nc" id="L240">		String sql = &quot;SELECT Balance FROM bank_account WHERE AccountNumber=?&quot;;</span>
+		
+<span class="nc" id="L242">		try(Connection conn = getConnection();</span>
+<span class="nc" id="L243">				PreparedStatement statement = conn.prepareStatement( sql )){</span>
+<span class="nc" id="L244">			statement.setLong(1, id);</span>
+			
+			
+<span class="nc" id="L247">			try (ResultSet result = statement.executeQuery();){</span>
+<span class="nc bnc" id="L248" title="All 2 branches missed.">				if(result.next()) {</span>
+<span class="nc" id="L249">					logger.info(&quot;Successful retreival of balance of account &quot; + id);</span>
+<span class="nc" id="L250">					return result.getDouble(&quot;Balance&quot;);</span>
+				}
+<span class="nc" id="L252">			} catch(Exception e) {</span>
+<span class="nc" id="L253">				System.out.println(&quot;Account exisiting check failed.&quot;);</span>
+<span class="nc" id="L254">				logger.info(&quot;Account exisiting check failed.&quot;);</span>
+<span class="nc" id="L255">				e.printStackTrace();</span>
+			}
+			
+<span class="nc bnc" id="L258" title="All 2 branches missed.">		} catch (SQLException e) {</span>
+<span class="nc" id="L259">			System.out.println(&quot;Connection failed.&quot;);</span>
+<span class="nc" id="L260">			logger.info(&quot;Connection failed.\n&quot; + e);</span>
+<span class="nc" id="L261">			e.printStackTrace();</span>
+		}
+<span class="nc" id="L263">		return 0.0;</span>
+	}
+	
+	public void logTransaction(Connection conn, Transaction transaction) {
+<span class="nc" id="L267">		String sql = &quot;INSERT INTO bank_transaction (AccountNumber, TransactionType, Amount, TransactionReference, TransactionDate) VALUES (?, ?, ?, ?, ?)&quot;;</span>
+		
+<span class="nc" id="L269">		try(</span>
+<span class="nc" id="L270">				PreparedStatement statement = conn.prepareStatement( sql , Statement.RETURN_GENERATED_KEYS )){</span>
+<span class="nc" id="L271">			statement.setLong(1, transaction.getAccountNumber());</span>
+<span class="nc" id="L272">			statement.setString(2, transaction.getTransactionType().name());</span>
+<span class="nc" id="L273">			statement.setDouble(3, transaction.getAmount());</span>
+<span class="nc" id="L274">			statement.setString(4, transaction.getTransactionRef());</span>
+<span class="nc" id="L275">			statement.setObject(5, transaction.getTransactionDate());</span>
+			
+			try {
+<span class="nc" id="L278">				int affectedRows = statement.executeUpdate();</span>
+<span class="nc bnc" id="L279" title="All 2 branches missed.">				if(affectedRows &gt; 0) {</span>
+<span class="nc" id="L280">					try( ResultSet generatedKeys = statement.getGeneratedKeys()){</span>
+<span class="nc bnc" id="L281" title="All 2 branches missed.">						if(generatedKeys.next()) {</span>
+<span class="nc" id="L282">							long newId = generatedKeys.getLong(1);</span>
+<span class="nc" id="L283">							System.out.println(&quot;New transaction logged at &quot; + transaction.getTransactionDate() + &quot;.\n\t&quot; + transaction.getTransactionRef() + &quot;, ID: &quot; + newId);</span>
+<span class="nc" id="L284">							logger.info(&quot;New transaction logged at &quot; + transaction.getTransactionDate() + &quot;.\n\t&quot; + transaction.getTransactionRef() + &quot;, ID: &quot; + newId);</span>
+						}
+					}
+				}
+<span class="nc" id="L288">			} catch(SQLException e) {</span>
+<span class="nc" id="L289">				System.out.println(&quot;New transaction log failed.&quot;);</span>
+<span class="nc" id="L290">				logger.info(&quot;New transaction log failed.&quot;);</span>
+<span class="nc" id="L291">				e.printStackTrace();</span>
+			}
+			
+<span class="nc" id="L294">		} catch (SQLException e) {</span>
+<span class="nc" id="L295">			System.out.println(&quot;Connection failed.&quot;);</span>
+<span class="nc" id="L296">			logger.info(&quot;Connection failed.\n&quot; + e);</span>
+<span class="nc" id="L297">			e.printStackTrace();</span>
+		}
+<span class="nc" id="L299">	}</span>
+	
+	public void deposit(Connection conn, long id, double amount) throws SQLException{
+<span class="nc" id="L302">		String sql = &quot;UPDATE bank_account SET Balance = Balance + ? WHERE AccountNumber = ?&quot;;</span>
+		
+<span class="nc" id="L304">		try(</span>
+<span class="nc" id="L305">				PreparedStatement statement = conn.prepareStatement( sql)){</span>
+<span class="nc" id="L306">				statement.setDouble(1, amount);</span>
+<span class="nc" id="L307">				statement.setLong(2, id);</span>
+						
+			try{
+<span class="nc" id="L310">				statement.executeUpdate();</span>
+<span class="nc" id="L311">				logger.info(&quot;Successful deposit of &quot; + amount + &quot; to account &quot; + id);</span>
+<span class="nc" id="L312">			} catch(SQLException e) {</span>
+<span class="nc" id="L313">				System.out.println(&quot;Account balance update failed for account &quot; + id);</span>
+<span class="nc" id="L314">				logger.info(&quot;Account balance update failed for account&quot; + id);</span>
+<span class="nc" id="L315">				throw e;</span>
+			}
+			
+<span class="nc" id="L318">		}catch(SQLException e) {</span>
+<span class="nc" id="L319">			System.out.println(&quot;Statement creation failed.&quot;);</span>
+<span class="nc" id="L320">			logger.info(&quot;Statement creation failed.\n&quot; + e);</span>
+<span class="nc" id="L321">			throw e;</span>
+		}
+<span class="nc" id="L323">	}</span>
+	
+	public void depositTransaction(long id, double amount) {
+<span class="nc" id="L326">		try(Connection conn = getConnection();){</span>
+<span class="nc" id="L327">			this.deposit(conn, id, amount);</span>
+<span class="nc" id="L328">			this.logTransaction(conn, new Transaction(0, id, TransactionType.DEPOSIT, amount, id + &quot;DX&quot;, LocalDateTime.now()));</span>
+<span class="nc" id="L329">		} catch (SQLException e) {</span>
+<span class="nc" id="L330">			System.out.println(&quot;Connection failed.&quot;);</span>
+<span class="nc" id="L331">			logger.info(&quot;Connection failed.\n&quot; + e);</span>
+<span class="nc" id="L332">			e.printStackTrace();</span>
+		}
+<span class="nc" id="L334">	}</span>
+	
+	public void withdraw(Connection conn, long id, double amount) throws SQLException{
+<span class="nc" id="L337">		String sql = &quot;UPDATE bank_account SET Balance = Balance - ? WHERE AccountNumber = ?&quot;;</span>
+		
+<span class="nc" id="L339">		try(</span>
+<span class="nc" id="L340">				PreparedStatement statement = conn.prepareStatement( sql)){</span>
+<span class="nc" id="L341">				statement.setDouble(1, amount);</span>
+<span class="nc" id="L342">				statement.setLong(2, id);</span>
+						
+			try{
+<span class="nc" id="L345">				statement.executeUpdate();</span>
+<span class="nc" id="L346">				logger.info(&quot;Successful withdrawl of &quot; + amount + &quot; from account &quot; + id);</span>
+<span class="nc" id="L347">			} catch(SQLException e) {</span>
+<span class="nc" id="L348">				System.out.println(&quot;Account balance update failed for account &quot; + id);</span>
+<span class="nc" id="L349">				logger.info(&quot;Account balance update failed for account&quot; + id);</span>
+<span class="nc" id="L350">				throw e;</span>
+			}
+			
+<span class="nc" id="L353">		}catch(SQLException e) {</span>
+<span class="nc" id="L354">			System.out.println(&quot;Statement creation failed.&quot;);</span>
+<span class="nc" id="L355">			logger.info(&quot;Statement creation failed.\n&quot; + e);</span>
+<span class="nc" id="L356">			throw e;</span>
+		}
+<span class="nc" id="L358">	}</span>
+	
+	public void withdrawlTransaction(long id, double amount) {
+<span class="nc" id="L361">		try(Connection conn = getConnection();){</span>
+<span class="nc" id="L362">			this.withdraw(conn, id, amount);</span>
+<span class="nc" id="L363">			this.logTransaction(conn, new Transaction(0, id, TransactionType.DEPOSIT, amount, id + &quot;WX&quot;, LocalDateTime.now()));</span>
+<span class="nc" id="L364">		} catch (SQLException e) {</span>
+<span class="nc" id="L365">			System.out.println(&quot;Connection failed.&quot;);</span>
+<span class="nc" id="L366">			logger.info(&quot;Connection failed.\n&quot; + e);</span>
+<span class="nc" id="L367">			e.printStackTrace();</span>
+		}
+<span class="nc" id="L369">	}</span>
+	
+	public void transferTransaction(long id1, long id2, double amount) {
+<span class="nc" id="L372">		try(Connection conn = getConnection()){</span>
+<span class="nc" id="L373">			conn.setAutoCommit(false);</span>
+			try{
+<span class="nc" id="L375">				this.withdraw(conn, id1, amount);</span>
+<span class="nc" id="L376">				this.deposit(conn, id2, amount);</span>
+<span class="nc" id="L377">				this.logTransaction(conn, new Transaction(0, id1, TransactionType.TRANSFER, amount, id1 + &quot;T&quot; + id2, LocalDateTime.now()));</span>
+<span class="nc" id="L378">			} catch(SQLException e) {</span>
+<span class="nc" id="L379">				conn.rollback();</span>
+<span class="nc" id="L380">				throw e;</span>
+			}
+<span class="nc" id="L382">			conn.commit();</span>
+<span class="nc" id="L383">			logger.info(&quot;Successful transfer: &quot; + id1 + &quot; -&gt; &quot; + amount + &quot; -&gt; &quot; + id2);</span>
+<span class="nc" id="L384">		} catch (SQLException e) {</span>
+<span class="nc" id="L385">			System.out.println(&quot;Connection failed.&quot;);</span>
+<span class="nc" id="L386">			logger.info(&quot;Connection failed.\n&quot; + e);</span>
+<span class="nc" id="L387">			e.printStackTrace();</span>
+		}
+<span class="nc" id="L389">	}</span>
+	
+	public Transaction mapTransactionRow(ResultSet result) throws SQLException{
+<span class="nc" id="L392">		Transaction transaction = new Transaction();</span>
+<span class="nc" id="L393">		transaction.setTransactionId(result.getInt(&quot;TransactionId&quot;));</span>
+<span class="nc" id="L394">		transaction.setTransactionDate(result.getObject(&quot;TransactionDate&quot;, LocalDateTime.class));</span>
+<span class="nc" id="L395">		transaction.setAccountNumber(result.getLong(&quot;AccountNumber&quot;));</span>
+<span class="nc" id="L396">		transaction.setAmount(result.getDouble(&quot;Amount&quot;));</span>
+<span class="nc" id="L397">		transaction.setTransactionType(TransactionType.valueOf(result.getString(&quot;TransactionType&quot;)));</span>
+<span class="nc" id="L398">		transaction.setTransactionRef(result.getString(&quot;TransactionReference&quot;));</span>
+		
+<span class="nc" id="L400">		return transaction;</span>
+	}
+	
+	public List&lt;Transaction&gt; getAccountTransactions(long id){
+<span class="nc" id="L404">		String sql = &quot;SELECT * FROM bank_transaction WHERE AccountNumber = ? OR TransactionReference REGEXP ?&quot;;</span>
+		
+<span class="nc" id="L406">		List&lt;Transaction&gt; transactions = new ArrayList&lt;&gt;();</span>
+		
+<span class="nc" id="L408">		try(Connection conn = getConnection();</span>
+<span class="nc" id="L409">				PreparedStatement statement = conn.prepareStatement(sql);){</span>
+			
+<span class="nc" id="L411">			statement.setLong(1, id);</span>
+<span class="nc" id="L412">			statement.setString(2, &quot;^[0-9]+T&quot; + id + &quot;$&quot;);</span>
+<span class="nc" id="L413">			ResultSet result = statement.executeQuery();</span>
+			
+<span class="nc bnc" id="L415" title="All 2 branches missed.">			while(result.next()) {</span>
+<span class="nc" id="L416">				transactions.add(mapTransactionRow(result));</span>
+			}
+<span class="nc" id="L418">			logger.info(&quot;Successfully retreived transactions for account &quot; + id);</span>
+<span class="nc" id="L419">			return transactions;</span>
+<span class="nc" id="L420">		} catch (SQLException e) {</span>
+<span class="nc" id="L421">			System.out.println(&quot;Connection failed.&quot;);</span>
+<span class="nc" id="L422">			logger.info(&quot;Connection failed.\n&quot; + e);</span>
+<span class="nc" id="L423">			e.printStackTrace();</span>
+		}
+<span class="nc" id="L425">		return null;</span>
+	}
+	
+	private Account mapAccountRow(ResultSet result) throws SQLException, InvalidAccountException{
+		Account account;
+<span class="nc bnc" id="L430" title="All 3 branches missed.">		switch(result.getString(&quot;AccountType&quot;)) {</span>
+		case(&quot;SAVINGS&quot;):
+<span class="nc" id="L432">			account = new SavingsAccount();</span>
+<span class="nc" id="L433">			((SavingsAccount) account).setInterestRate(result.getDouble(&quot;InterestRate&quot;));</span>
+<span class="nc" id="L434">			break;</span>
+		case(&quot;CURRENT&quot;):
+<span class="nc" id="L436">			account = new CurrentAccount();</span>
+<span class="nc" id="L437">			break;</span>
+		default:
+<span class="nc" id="L439">			throw new InvalidAccountException(&quot;Account lacks a type!&quot;);</span>
+		}
+		
+<span class="nc" id="L442">		account.setAccountBalance(result.getDouble(&quot;Balance&quot;));</span>
+<span class="nc" id="L443">		account.setAccountNumber(result.getLong(&quot;AccountNumber&quot;));</span>
+<span class="nc" id="L444">		account.setCustomerId(result.getInt(&quot;CustomerId&quot;));</span>
+<span class="nc" id="L445">		account.setDateCreated(result.getObject(&quot;DateCreated&quot;, LocalDate.class));</span>
+<span class="nc" id="L446">		return account;</span>
+	}
+	
+	public List&lt;Account&gt; getCustomerAccounts(int id){
+<span class="nc" id="L450">		String sql = &quot;SELECT * FROM bank_account WHERE CustomerId = ?&quot;;</span>
+<span class="nc" id="L451">		List&lt;Account&gt; accounts = new ArrayList&lt;&gt;();</span>
+		
+<span class="nc" id="L453">		try(Connection conn = getConnection();</span>
+<span class="nc" id="L454">				PreparedStatement statement = conn.prepareStatement(sql);){</span>
+			
+<span class="nc" id="L456">			statement.setInt(1, id);</span>
+<span class="nc" id="L457">			ResultSet result = statement.executeQuery();</span>
+			
+<span class="nc bnc" id="L459" title="All 2 branches missed.">			while(result.next()) {</span>
+				try{
+<span class="nc" id="L461">					accounts.add(mapAccountRow(result));</span>
+<span class="nc" id="L462">					logger.info(&quot;Successfully retreived accounts for customer &quot; + id);</span>
+<span class="nc" id="L463">				} catch(InvalidAccountException e) {</span>
+<span class="nc" id="L464">					System.out.println(&quot;An account associated with customer &quot; + id + &quot; lacks a valid type!&quot;);</span>
+<span class="nc" id="L465">					logger.info(&quot;An account associated with customer &quot; + id + &quot; lacks a valid type!&quot;);</span>
+<span class="nc" id="L466">					e.printStackTrace();</span>
+<span class="nc" id="L467">				} catch (SQLException e) {</span>
+<span class="nc" id="L468">					System.out.println(&quot;An account associated with customer &quot; + id + &quot; lacks a valid structure!&quot;);</span>
+<span class="nc" id="L469">					logger.info(&quot;An account associated with customer &quot; + id + &quot; lacks a valid structure!&quot;);</span>
+<span class="nc" id="L470">					e.printStackTrace();</span>
+				}
+			}
+<span class="nc" id="L473">			return accounts;</span>
+<span class="nc" id="L474">		} catch (SQLException e) {</span>
+<span class="nc" id="L475">			System.out.println(&quot;Connection failed.&quot;);</span>
+<span class="nc" id="L476">			logger.info(&quot;Connection failed.\n&quot; + e);</span>
+<span class="nc" id="L477">			e.printStackTrace();</span>
+		}
+<span class="nc" id="L479">		return null;</span>
+	}
+	
+	public static void main(String[] args) {
+<span class="nc" id="L483">		DatabaseConnection dbc = new DatabaseConnection();</span>
+		//Connection conn = dbc.getConnection();
+		
+		//dbc.createCustomer(new CustomerDTO(0, &quot;Nitori Kawashiro&quot;, &quot;nitori@kappanet.com&quot;, &quot;+81-080-152-5524&quot;));
+		
+		//dbc.logTransaction(new Transaction(0, 2, TransactionType.DEPOSIT, 20.00, &quot;2wX&quot;, LocalDateTime.now()));
+<span class="nc" id="L489">	}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

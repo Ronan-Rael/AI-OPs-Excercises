@@ -63,3 +63,15 @@ Dec 17, 2026 7:02:49 AM com.banking.Main main
 INFO: Main program started.
 Dec 17, 2026 7:02:54 AM com.banking.Main main
 INFO: Main program ended.
+Dec 17, 2026 10:22:44 AM com.banking.Main main
+INFO: Main program started.
+Dec 17, 2026 10:22:50 AM com.banking.database.DatabaseConnection getAllCustomers
+INFO: Successfully retreived all customers.
+Dec 17, 2026 10:22:50 AM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 1
+Dec 17, 2026 10:22:50 AM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 1
+Dec 17, 2026 10:22:50 AM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 3
+Dec 17, 2026 10:22:50 AM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 4

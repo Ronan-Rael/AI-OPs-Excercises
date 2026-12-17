@@ -35,7 +35,7 @@ public class BankingOperations implements BankOperations{
 			    "Name",
 			    "Email",
 			    "PhoneNumber",
-			    "Transactions"
+			    "Acconts"
 			);
 		String footer =
 			    "|--------------|---------------------------|--------------------------------|-----------------|---------------|";

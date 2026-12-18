@@ -49,8 +49,13 @@ public class Main{
 					+ "9. Exit\r\n"
 					+ "\r\n"
 					+ "Enter your choice:");
-			int choice = sc.nextInt();
-			sc.nextLine();
+			String choiceString = sc.nextLine();
+			int choice = 99;
+			try{
+				choice = Integer.parseInt(choiceString);
+			} catch(Exception e){
+				
+			}
 			switch(choice) {
 			case 1:				
 				System.out.println("Creating customer.");

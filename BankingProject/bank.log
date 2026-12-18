@@ -75,3 +75,58 @@ Dec 17, 2026 10:22:50 AM com.banking.database.DatabaseConnection getCustomerAcco
 INFO: Successfully retreived accounts for customer 3
 Dec 17, 2026 10:22:50 AM com.banking.database.DatabaseConnection getCustomerAccounts
 INFO: Successfully retreived accounts for customer 4
+Dec 17, 2026 11:34:26 AM com.banking.Main main
+INFO: Main program started.
+Dec 17, 2026 11:34:29 AM com.banking.database.DatabaseConnection getAllCustomers
+INFO: Successfully retreived all customers.
+Dec 17, 2026 11:34:29 AM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 1
+Dec 17, 2026 11:34:29 AM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 1
+Dec 17, 2026 11:34:29 AM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 3
+Dec 17, 2026 11:34:29 AM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 4
+Dec 17, 2026 12:02:38 PM com.banking.Main main
+INFO: Main program started.
+Dec 17, 2026 12:11:44 PM com.banking.Main main
+INFO: Main program started.
+Dec 17, 2026 12:11:53 PM com.banking.database.DatabaseConnection getAllCustomers
+INFO: Successfully retreived all customers.
+Dec 17, 2026 12:11:53 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 1
+Dec 17, 2026 12:11:53 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 1
+Dec 17, 2026 12:11:53 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 3
+Dec 17, 2026 12:11:53 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 4
+Dec 17, 2026 12:12:01 PM com.banking.Main main
+INFO: Main program started.
+Dec 17, 2026 12:49:51 PM com.banking.database.DatabaseConnection getAllCustomers
+INFO: Successfully retreived all customers.
+Dec 17, 2026 12:49:51 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 1
+Dec 17, 2026 12:49:51 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 1
+Dec 17, 2026 12:49:51 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 3
+Dec 17, 2026 12:49:51 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 4
+Dec 17, 2026 12:50:30 PM com.banking.database.DatabaseConnection createCustomer
+INFO: New customer account created.
+	w, ID: 12
+Dec 17, 2026 12:50:34 PM com.banking.database.DatabaseConnection getAllCustomers
+INFO: Successfully retreived all customers.
+Dec 17, 2026 12:50:34 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 1
+Dec 17, 2026 12:50:34 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 1
+Dec 17, 2026 12:50:34 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 3
+Dec 17, 2026 12:50:34 PM com.banking.database.DatabaseConnection getCustomerAccounts
+INFO: Successfully retreived accounts for customer 4
+Dec 17, 2026 12:50:41 PM com.banking.database.DatabaseConnection getAccount
+INFO: Successful check of if account 2 exists.
+Dec 17, 2026 12:50:42 PM com.banking.database.DatabaseConnection getAccountTransactions
+INFO: Successfully retreived transactions for account 2

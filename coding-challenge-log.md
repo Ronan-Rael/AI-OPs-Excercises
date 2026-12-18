@@ -30,4 +30,7 @@ Day 3:
 - LeetCode: Longest Substring Without Repeating Characters
 
 Day 4:
-- 
+- HackerRank: Java Regex 2: Duplicate Words
+
+Day 5:
+- LeetCode: Subarray Sum Equals K

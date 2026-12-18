@@ -89,7 +89,7 @@ public class BankingOperations implements BankOperations{
 			    "| TransactionID  | AccountNumber   | TransactionType | Amount       | TransactionRef            | Date/Time           |\n"
 			  + "|----------------|-----------------|-----------------|--------------|---------------------------|---------------------|";
 		String footer =
-			    "|------------------|--------------|-----------------|------------------|--------------|---------------|------------|";
+			    "|----------------|-----------------|-----------------|--------------|---------------------------|---------------------|";
 		System.out.println(header);
 		transactions.stream()
 		.forEach(t -> System.out.println(t.toStringTable()));
